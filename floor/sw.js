@@ -1,5 +1,5 @@
 // Network first, so a new version shows at once; the saved copy is used only without signal.
-const V = 'floor-1';
+const V = 'floor-2';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('floor-') && x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

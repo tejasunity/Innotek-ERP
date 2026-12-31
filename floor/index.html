@@ -69,25 +69,18 @@ dialog::backdrop{background:#0009}
 var CORE = (function () {
   var TI = 'time', CK = 'chk', DAY = 864e5, IST = 330 * 6e4, MAXCH = 3, LATE = 3;
   // place: [name, area, unit, usual next places, steps, dry?]
-  var MX = ['CB2', 'CB3'], CB = ['VT1', 'VT2', 'VT3', 'VT4'], VT = ['FEED', 'SETA', 'SETB'];
+  var VTS = ['VT1', 'VT2', 'VT3', 'VT4'], DS = ['RDS1', 'RDS2'], vt = function (n) { return [n, 'Vertical tanks', 'level', DS, ['Drain', 'Decant']]; }, ds = function (n) { return [n, 'Drum screens', 'level', ['PCF'], []]; };
+  // The only places the team uses. Material waiting between two stages stays at the stage it last finished.
   var P = {
-    MX: ['Pre-mixer', 'Pre-mix', 'level', MX, [], 1],
-    CB2: ['CB2', 'Cold blenders', 'level', CB, ['Cleaned']], CB3: ['CB3', 'Cold blenders', 'level', CB, ['Cleaned']],
-    VT1: ['VT1', 'Vertical tanks', 'level', VT, ['Drain', 'Decant']], VT2: ['VT2', 'Vertical tanks', 'level', VT, ['Drain', 'Decant']],
-    VT3: ['VT3', 'Vertical tanks', 'level', VT, ['Drain', 'Decant']], VT4: ['VT4', 'Vertical tanks', 'level', VT, ['Drain', 'Decant']],
-    SETA: ['Tank set A', 'Wash tanks', 'level', ['RDS', 'OCF', 'FEED'], ['Wash']], SETB: ['Tank set B', 'Wash tanks', 'level', ['RDS', 'OCF', 'FEED'], ['Wash']],
-    FEED: ['CF feed tank', 'Drum screen and centrifuge', 'level', ['RDS', 'PCF'], []], RDS: ['Drum screen (RDS)', 'Drum screen and centrifuge', 'level', ['PCF'], []],
-    PCF: ['Centrifuge', 'Drum screen and centrifuge', 'loft', ['LOFT', 'WET'], []], OCF: ['Old centrifuge', 'Drum screen and centrifuge', 'loft', ['LOFT', 'WET'], []],
-    LOFT: ['Loft tanks', 'Wet cake waiting', 'loft', ['DRY', 'WET'], []], WET: ['Jumbo bags, wet', 'Wet cake waiting', 'bags', ['DRY', 'LOFT'], []],
-    DRY: ['Dryer', 'Drying', 'loft', ['SRM', 'BRM', 'DBAG'], ['1st dry done', 'Redry done'], 1],
-    SRM: ['SRM blender', 'Blending and packing', 'bags', ['VIB', 'DBAG'], [], 1], BRM: ['BRM blender', 'Blending and packing', 'bags', ['VIB', 'DBAG'], [], 1],
-    VIB: ['Vibro', 'Blending and packing', 'bags', ['PACK', 'DBAG'], [], 1], DBAG: ['Jumbo bags, dry', 'Blending and packing', 'bags', ['VIB', 'SRM', 'BRM', 'DRY'], [], 1],
-    PACK: ['Packed bags', 'Blending and packing', 'bags', ['OUT'], [], 1],
-    ETP: ['ETP', 'Effluent treatment', 'level', [], ['Filter backwash', 'Area cleaned']], OUT: ['Dispatched', 'Blending and packing', 'bags', [], [], 1]
+    MX: ['Pre-mixer', 'Pre-mix', 'level', ['CB'], [], 1], CB: ['CB / Chiller', 'Cold blender', 'level', VTS, ['Cleaned']],
+    VT1: vt('VT1'), VT2: vt('VT2'), VT3: vt('VT3'), VT4: vt('VT4'), RDS1: ds('RDS 1'), RDS2: ds('RDS 2'),
+    PCF: ['PCF', 'Centrifuge', 'loft', ['DRY'], []], DRY: ['Dryer', 'Drying', 'loft', ['VIB'], ['1st dry done', 'Redry done'], 1],
+    VIB: ['Vibro', 'Vibro and packing', 'bags', ['PACK'], [], 1], PACK: ['Packing and palletize', 'Vibro and packing', 'bags', ['OUT'], [], 1],
+    OUT: ['Dispatched', 'Vibro and packing', 'bags', [], [], 1] // not shown on the floor: only where packed bags go when they leave
   };
   // Reprocess = the material goes back to an earlier stage. It never depends on a plan in the ERP.
-  var RANK = { MX: 0, CB2: 1, CB3: 1, VT1: 2, VT2: 2, VT3: 2, VT4: 2, SETA: 3, SETB: 3, FEED: 4, RDS: 5, PCF: 6, OCF: 6, LOFT: 7, WET: 7, DRY: 8, SRM: 9, BRM: 9, VIB: 10, DBAG: 10, PACK: 11, OUT: 12 }, STORE = ['LOFT', 'WET', 'DBAG'];
-  function backTo(from) { return Object.keys(RANK).filter(function (k) { return RANK[k] < RANK[from] && STORE.indexOf(k) < 0 && P[from][3].indexOf(k) < 0; }); }
+  var RANK = { MX: 0, CB: 1, VT1: 2, VT2: 2, VT3: 2, VT4: 2, RDS1: 3, RDS2: 3, PCF: 4, DRY: 5, VIB: 6, PACK: 7, OUT: 8 };
+  function backTo(from) { return Object.keys(RANK).filter(function (k) { return RANK[k] < RANK[from]; }); }
   function isBack(from, to) { return backTo(from).indexOf(to) >= 0; }
   var COUNTED = ['Drain', 'Decant', 'Wash'], U = { level: 'Tank level', loft: 'Loft tanks', bags: 'Bags' };
   // The data forms are private: they live in forms.js, which goes only into the Google script, never into the public page.
@@ -96,9 +89,8 @@ var CORE = (function () {
   function getForms() { return { FO: FO, GD: GD, QK: QK }; }
   // the list for one material in one place: n = how often done, last = newest entry, ok = finished
   function guide(ev, p, l) {
-    var today = dayOf(Date.now());
     return (GD[p] || []).map(function (g) {
-      var es = ev.filter(function (e) { return !e.x && e.p === p && e.m === l.m && (p === 'ETP' ? dayOf(e.t) === today : e.t >= l.since) && (g[0] === 'f' ? e.k === 'data' && e.n === g[1] : e.k === 'step' && e.s === g[1]); }).sort(function (a, b) { return a.t - b.t; });
+      var es = ev.filter(function (e) { return !e.x && e.p === p && e.m === l.m && e.t >= l.since && (g[0] === 'f' ? e.k === 'data' && e.n === g[1] : e.k === 'step' && e.s === g[1]); }).sort(function (a, b) { return a.t - b.t; });
       var n = es.length + (g[0] === 's' && !es.length && l.steps && l.steps[g[1]] || 0), d = g[0] === 'f' ? fdef({ p: p, n: g[1] }) : { rep: COUNTED.indexOf(g[1]) >= 0 };
       return { k: g[0], n: g[1], who: g[2], when: g[3], opt: !!g[4], rep: !!d.rep, times: n, es: es, ok: d.mv ? es.some(function (e) { return e.last; }) : n > 0 };
     });
@@ -184,7 +176,7 @@ var CORE = (function () {
       if (e.k === 'put') { if (!e.m) { F[e.p] = []; return; } if (e.only) F[e.p] = []; add(F, e.p, N(e.a, e.u), 0); return; }
       var l = (F[e.p] || []).filter(function (x) { return x.m === e.m; })[0];
       if (!l) { bad[e.id] = 1; if (e.k === 'move') add(F, e.to, N(e.a, e.u), e.mix); return; }
-      if (e.k === 'data') { if (e.mv) { var lf = N(1, 'loft'); if (l.rp) lf.rp = 1; add(F, 'LOFT', lf, 0); if (e.last) F[e.p] = F[e.p].filter(function (x) { return x !== l; }); } return; }
+      if (e.k === 'data') { if (e.mv) { if (l.u !== 'loft') { l.u = 'loft'; l.a = 0; } l.a = (l.a || 0) + 1; } return; }
       if (e.k === 'step') { l.steps[e.s] = (l.steps[e.s] || 0) + 1; return; }
       if (e.k === 'move') {
         if (e.some || e.left != null) { l.a = e.left == null ? null : e.left; l.u = e.lu || l.u; l.es = [e.id]; } else F[e.p] = F[e.p].filter(function (x) { return x !== l; });
@@ -277,7 +269,7 @@ var CORE = (function () {
     sec('STEPS DONE', k('step').map(function (e) { return tm(e.t) + ' ' + txt(e); }));
     sec('WAITING FOR LAB', ev.filter(function (e) { return missing(e).length; }).map(function (e) { return e.m + ': ' + e.n + ' ' + (e.no || ''); }));
     sec('WAITING TOO LONG', all.filter(function (l) { return isLate(l, end); }).map(function (l) { return l.m + ' in ' + P[l.p][0] + ', ' + A(l) + ', ' + since(l.since, end); }));
-    sec('WHERE MATERIAL IS', Object.keys(P).filter(function (p) { return p !== 'OUT' && p !== 'ETP' && F[p] && F[p].length; }).map(function (p) { return P[p][0] + ': ' + F[p].map(function (l) { return l.m + (l.rp ? ', reprocess' : '') + ' (' + A(l) + ')'; }).join(', '); }));
+    sec('WHERE MATERIAL IS', Object.keys(P).filter(function (p) { return p !== 'OUT' && F[p] && F[p].length; }).map(function (p) { return P[p][0] + ': ' + F[p].map(function (l) { return l.m + (l.rp ? ', reprocess' : '') + ' (' + A(l) + ')'; }).join(', '); }));
     sec('PROBLEMS', k('prob').map(function (e) { return P[e.p][0] + ': ' + e.s + (e.n ? ' - ' + e.n : '') + (e.ok ? ' (solved)' : ''); }));
     sec('NOTES', k('note').map(function (e) { return (e.p ? P[e.p][0] + (e.m ? ', ' + e.m : '') + ': ' : '') + e.s + ' - ' + e.by; }));
     if (rep) {
@@ -464,30 +456,24 @@ function calc() {
 }
 
 // ---- drawings: [body, top, bottom, details]
-var HOP = function (i) { var x = 8 + i * 25; return 'M' + x + ' 14h19v36l-5 14h-9l-5-14z'; }, TK = function (i) { return 'M' + (8 + i * 25) + ' 22h20v50h-20z'; }, six = [0, 1, 2, 3, 4, 5];
 var RIB = ['M20 28h112v20a26 26 0 0 1-26 26H46a26 26 0 0 1-26-26z', 28, 74, '<path class="g" d="M28 50q9-20 18 0t18 0 18 0 18 0 18 0"/><path class="b" d="M138 40h16v20h-16z"/><path class="g" d="M40 74v12M112 74v12M30 22h92"/>'],
-FT = ['M34 26h92v48H34z', 26, 74, '<path class="b" d="M70 6h20v12H70z"/><path class="g" d="M80 18v40M58 60h44M126 66h18v14"/>'],
 CF = ['M28 22h72a26 26 0 0 1 0 52H28z', 22, 74, '<circle class="o" cx="98" cy="48" r="17"/><path class="g" d="M28 48h52"/><path class="b" d="M6 36h22v24H6z"/><path class="g" d="M110 72l10 16h16"/>'];
-var ART = { MX: RIB, SRM: RIB, BRM: RIB, FEED: FT, PCF: CF, OCF: CF,
-CB2: ['M42 22h76v36L98 78H62L42 58z', 22, 78, '<path class="g" d="M34 26v34l22 22M126 26v34l-22 22"/><path class="b" d="M68 4h24v13H68z"/><path class="g" d="M80 17v46M58 62h44M62 46h36"/>'],
+var ART = { MX: RIB, PCF: CF,
+CB: ['M42 22h76v36L98 78H62L42 58z', 22, 78, '<path class="g" d="M34 26v34l22 22M126 26v34l-22 22"/><path class="b" d="M68 4h24v13H68z"/><path class="g" d="M80 17v46M58 62h44M62 46h36"/>'],
 VT1: ['M54 8h52v56L92 78H68L54 64z', 8, 78, '<path class="g" d="M58 78v10M102 78v10M80 78v10h26M114 12v66M122 12v66M114 22h8M114 34h8M114 46h8M114 58h8M114 70h8"/>'],
-SETA: [six.map(TK).join(''), 22, 72, '<path class="g" d="M8 80h146M18 72v8M43 72v8M68 72v8M93 72v8M118 72v8M143 72v8"/>'],
-RDS: ['M20 22l116 14v30L20 58z', 22, 66, '<ellipse class="b" cx="20" cy="40" rx="8" ry="18"/><ellipse class="o" cx="136" cy="51" rx="6" ry="15"/><path class="g" d="M40 30l-4 24M58 32l-4 24M76 34l-4 25M94 36l-4 25M112 39l-4 24M34 66l-6 20M124 70l6 16"/>'],
-LOFT: [six.map(HOP).join(''), 14, 64, '<path class="g" d="M4 72h152M8 72v14M152 72v14"/>'],
-WET: ['M10 30h40v46H10zM60 30h40v46H60zM110 30h40v46h-40z', 30, 76, '<path class="g" d="M14 30q4-14 10-14M46 30q-4-14-10-14M64 30q4-14 10-14M96 30q-4-14-10-14M114 30q4-14 10-14M146 30q-4-14-10-14M6 82h148"/>'],
+RDS1: ['M20 22l116 14v30L20 58z', 22, 66, '<ellipse class="b" cx="20" cy="40" rx="8" ry="18"/><ellipse class="o" cx="136" cy="51" rx="6" ry="15"/><path class="g" d="M40 30l-4 24M58 32l-4 24M76 34l-4 25M94 36l-4 25M112 39l-4 24M34 66l-6 20M124 70l6 16"/>'],
 DRY: ['M16 44h128v22H16z', 44, 66, '<path class="o" d="M24 44l14-22h78l14 22M70 22V6h16v16"/><path class="g" d="M34 86V68M56 86V68M78 86V68M100 86V68M122 86V68M144 60h12v16"/>'],
 VIB: ['M40 18h80v18H40zM46 40h68v18H46z', 18, 58, '<path class="g" d="M54 58l-4 5 8 5-8 5 6 5M106 58l-4 5 8 5-8 5 6 5M36 80h88M120 28h22v20"/>'],
-PACK: ['M28 54h32v18H28zM64 54h32v18H64zM100 54h32v18h-32zM46 33h32v18H46zM82 33h32v18H82zM64 12h32v18H64z', 12, 72, '<path class="o" d="M20 76h120v5H20z"/>'],
-OUT: ['M10 28h86v42H10z', 28, 70, '<path class="o" d="M96 40h28l16 16v14H96z"/><circle class="k" cx="34" cy="76" r="8"/><circle class="k" cx="118" cy="76" r="8"/>'] };
-ART.CB3 = ART.CB2; ART.VT2 = ART.VT3 = ART.VT4 = ART.VT1; ART.SETB = ART.SETA; ART.DBAG = ART.WET;
+PACK: ['M28 54h32v18H28zM64 54h32v18H64zM100 54h32v18h-32zM46 33h32v18H46zM82 33h32v18H82zM64 12h32v18H64z', 12, 72, '<path class="o" d="M20 76h120v5H20z"/>'] };
+ART.VT2 = ART.VT3 = ART.VT4 = ART.VT1; ART.RDS2 = ART.RDS1;
 function pic(p) {
-  var z = ART[p], a = F[p] || [], l = a[0], h = !a.length ? 0 : l.u === 'level' && l.a != null ? l.a : 60, n = a.reduce(function (s, x) { return s + (x.u === 'loft' && x.a || 0); }, 0), cl = p === 'LOFT' && n ? six.slice(0, Math.min(6, n)).map(HOP).join('') : z[0]; if (p === 'LOFT' && n) h = 100;
+  var z = ART[p], a = F[p] || [], l = a[0], h = !a.length ? 0 : l.u === 'level' && l.a != null ? l.a : 60;
   var id = 'c' + p + (stk.length ? 'd' : '');
-  return '<svg class="mc" viewBox="0 0 160 92" aria-hidden="true"><clipPath id="' + id + '"><path d="' + cl + '"/></clipPath><path class="b" d="' + z[0] + '"/>' + (h ? '<rect y="' + (z[2] - (z[2] - z[1]) * h / 100) + '" width="160" height="92" clip-path="url(#' + id + ')" class="' + (P[p][5] ? 'fd' : 'fw') + '"/>' : '') + '<path class="o" d="' + z[0] + '"/>' + z[3] + '</svg>';
+  return '<svg class="mc" viewBox="0 0 160 92" aria-hidden="true"><clipPath id="' + id + '"><path d="' + z[0] + '"/></clipPath><path class="b" d="' + z[0] + '"/>' + (h ? '<rect y="' + (z[2] - (z[2] - z[1]) * h / 100) + '" width="160" height="92" clip-path="url(#' + id + ')" class="' + (P[p][5] ? 'fd' : 'fw') + '"/>' : '') + '<path class="o" d="' + z[0] + '"/>' + z[3] + '</svg>';
 }
 
 // ---- pages
-var places = function () { return Object.keys(P).filter(function (p) { return p !== 'OUT' && p !== 'ETP'; }); };
+var places = function () { return Object.keys(P).filter(function (p) { return p !== 'OUT'; }); };
 var tag = function (l) { return l.rp ? ' <span class="rp">reprocess</span>' : ''; };
 var amt = function (l) { return l.nq && l.hq ? 'NFG recorded' : am(l.a, l.u); };
 function floor() {
@@ -575,7 +561,7 @@ var V = {
     }).join('') + (me.m ? '<div style="display:grid;gap:2px">' + (p === 'MX' ? me.q ? a.length ? '<button class="link" data-new>Start a new batch here</button>' : '<button class="go" data-new>Start a new batch</button>' : '<span class="m">New batches are started by ' + E(SV.apr.join(' or ')) + '.</span>' : '') + (a.length ? '<button class="link" data-put="0">Something else is in here too</button><button class="link" data-put="1">This is wrong, correct it</button>' : '<button class="' + (p === 'MX' ? 'link' : 'go') + '" data-put="1">Record what is inside</button>') + '</div>' : ''));
   },
   move: function (d) {
-    var x = P[d.p], l = lotOf(d.p, d.m), bk = CORE.backTo(d.p), more = Object.keys(P).filter(function (k) { return k !== d.p && k !== 'ETP' && x[3].indexOf(k) < 0 && bk.indexOf(k) < 0; }), b1 = bk.filter(function (k) { return /^(CB|MX)/.test(k); }).sort(), b2 = bk.filter(function (k) { return b1.indexOf(k) < 0; }), ks = d.re ? (b1.length && !d.more ? b1 : b1.concat(b2)) : x[3].concat(d.more ? more : []), lu = (l && l.u) || x[2], ok = d.to && +d.a > 0 && (!d.some || +d.left > 0);
+    var x = P[d.p], l = lotOf(d.p, d.m), bk = CORE.backTo(d.p), more = Object.keys(P).filter(function (k) { return k !== d.p && x[3].indexOf(k) < 0 && bk.indexOf(k) < 0; }), b1 = bk.filter(function (k) { return /^(CB|MX)/.test(k); }).sort(), b2 = bk.filter(function (k) { return b1.indexOf(k) < 0; }), ks = d.re ? (b1.length && !d.more ? b1 : b1.concat(b2)) : x[3].concat(d.more ? more : []), lu = (l && l.u) || x[2], ok = d.to && +d.a > 0 && (!d.some || +d.left > 0);
     return shell('Move ' + d.m, 'From ' + x[0], '<div class="q"><h3>' + (d.re ? 'Send back to where?' : 'Where to?') + '</h3>' + seg('to', ks.map(function (k) { return [k, P[k][0]]; }), d.to) + (!d.more && (d.re ? b1.length && b2.length : more.length) ? '<button class="link" data-more>Another place</button>' : '') + (bk.length ? '<div><button class="link" data-re>' + (d.re ? 'Not a reprocess' : 'Send back for reprocess') + '</button></div>' : '') + '</div>' + (d.to ? '<div class="q"><h3>' + (d.u === 'level' ? 'How full is ' + P[d.to][0] + ' with it?' : uname[d.u]) + '</h3>' + qty('a', d.u, d.a) + '</div>' + (+d.a > 0 ? '<div class="q">' + (d.some ? '<h3>How much is left in ' + x[0] + '?</h3>' + qty('left', lu, d.left) + '<button class="link" data-some>Nothing is left</button>' : '<span>Nothing is left in ' + x[0] + '</span><br><button class="link" data-some>Some is left</button>') + '</div>' + whenBox(d) : '') : ''), '<button class="go" data-save="move" ' + (ok ? '' : 'disabled') + '>Save</button>');
   },
   put: function (d) {
@@ -585,7 +571,7 @@ var V = {
   nb: function (d) { return shell('New batch', P[d.p][0], '<div class="q"><h3><label for="i_m">Batch number</label></h3><input id="i_m" inputmode="numeric" value="' + E(d.m) + '" style="max-width:200px"></div><div class="q"><h3>How many bags of NFG?</h3>' + qty('a', 'bags', d.a) + '</div>' + whenBox(d), '<button class="go" id="sv" data-save="nb" ' + (d.m && +d.a > 0 ? '' : 'disabled') + '>Start batch</button>'); },
   edit: function (d) {
     var e = L.ev.filter(function (z) { return z.id === d.id; })[0], n = CORE.MAXCH - (e.ch || []).length; if (e.k === 'data') return formEdit(d, e);
-    return shell('Correct this', line(e).h + ': ' + line(e).s, (e.k === 'move' ? '<div class="q"><h3><label for="i_to">Went to</label></h3><select id="i_to">' + Object.keys(P).filter(function (k) { return k !== e.p && k !== 'ETP'; }).map(function (k) { return '<option value="' + k + '" ' + (k === d.to ? 'selected' : '') + '>' + P[k][0] + '</option>'; }).join('') + '</select></div>' : '') + (e.a != null && (!e.nb || me.q) ? '<div class="q"><h3>' + uname[e.u] + '</h3>' + qty('a', e.u, d.a) + '</div>' : '') + why(d) + '<span class="m">' + plural(n, 'correction', 'corrections') + ' left on this entry. ' + E(SV.apr.join(' or ')) + ' must approve it. Until then the old value stays.</span><button class="link r" data-save="cancel">Cancel this entry completely</button>', '<button class="go" data-save="edit">Send for approval</button>');
+    return shell('Correct this', line(e).h + ': ' + line(e).s, (e.k === 'move' ? '<div class="q"><h3><label for="i_to">Went to</label></h3><select id="i_to">' + Object.keys(P).filter(function (k) { return k !== e.p; }).map(function (k) { return '<option value="' + k + '" ' + (k === d.to ? 'selected' : '') + '>' + P[k][0] + '</option>'; }).join('') + '</select></div>' : '') + (e.a != null && (!e.nb || me.q) ? '<div class="q"><h3>' + uname[e.u] + '</h3>' + qty('a', e.u, d.a) + '</div>' : '') + why(d) + '<span class="m">' + plural(n, 'correction', 'corrections') + ' left on this entry. ' + E(SV.apr.join(' or ')) + ' must approve it. Until then the old value stays.</span><button class="link r" data-save="cancel">Cancel this entry completely</button>', '<button class="go" data-save="edit">Send for approval</button>');
   },
   me: function () { return shell(me.n, 'Signed in', '<button data-out>Sign out on this phone</button>' + (Q.length ? '<span class="r">' + plural(Q.length, 'entry has', 'entries have') + ' not been sent yet. Signing out now would lose them.</span>' : '')); },
   form: function (d) { var f = def(d.p, d.n); return shell(d.n + (f.rep ? ' ' + d.no : ''), d.m + ', ' + P[d.p][0], fields(f, d), (f.mv ? '<button data-last aria-pressed="' + !!d.last + '">' + (d.last ? '✓ ' : '') + 'This was the last one</button>' : '') + '<button class="go" id="sv" data-save="form" ' + (filled(d) ? '' : 'disabled') + '>Save</button>'); }
