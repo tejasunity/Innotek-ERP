@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Innotek Floor</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16181b);--ink:light-dark(#1d2024,#eceef0);--dim:light-dark(#59606a,#a4abb4);--line:light-dark(#d6dade,#34393f);--top:#24282d;--soft:light-dark(#f1f3f4,#202327);--wet:light-dark(#2f86ad,#3f9cc6);--dry:light-dark(#6a7079,#8b929c);--red:light-dark(#c0281a,#ff7566);--act:light-dark(#17617f,#7cc7e6);--actink:light-dark(#fff,#0c1e27);--f:Barlow,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 var(--f);padding-bottom:calc(76px + env(safe-area-inset-bottom));overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.15}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:9px 16px}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+input,select{width:100%;min-height:50px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:9px 13px;font-size:18px}
+.go{background:var(--act);color:var(--actink);border-color:var(--act);font-weight:600;min-height:56px;font-size:19px;width:100%}
+.go:disabled{opacity:.4;cursor:default}
+.w{max-width:880px;margin:auto;padding-inline:max(16px,env(safe-area-inset-left))}
+.m{color:var(--dim);font-size:15px}.r{color:var(--red);font-weight:600}
+header{background:var(--top);color:#fff;padding-block:10px}
+header .w{display:flex;gap:10px;align-items:center;min-height:44px}header h1{font-size:22px;flex:1}
+header button,header select{background:#363b42;border-color:#525860;color:#fff;min-height:44px;width:auto;font-size:16px;padding:6px 12px}
+#net{background:var(--soft);font-size:15px;padding-block:8px}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav .w{display:flex;max-width:560px}nav button{flex:1;border:0;border-radius:0;border-top:3px solid transparent;background:none;color:var(--dim);font-weight:600;min-height:60px}
+nav button[aria-current=page]{color:var(--act);border-top-color:var(--act)}
+main{padding-block:18px 24px}
+.area+.area{margin-top:26px}.area h2{font-size:17px;color:var(--dim);font-weight:600;margin-bottom:8px}
+.v{display:grid;grid-template-columns:104px 1fr auto;gap:14px;align-items:center;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 0;background:none}
+.v h3{font-size:19px}.v b{font-weight:600}.v .go2{color:var(--act);font-weight:600}
+.emp{display:flex;flex-wrap:wrap;gap:8px;border-top:1px solid var(--line);padding-top:12px}.emp button{color:var(--dim);border-style:dashed;min-height:46px;padding:7px 14px}
+svg.mc{display:block;width:100%;height:auto}svg.mc *{vector-effect:non-scaling-stroke}.mc .b{fill:var(--soft);stroke:var(--ink);stroke-width:1.7;stroke-linejoin:round}.mc .o{fill:none;stroke:var(--ink);stroke-width:1.7;stroke-linejoin:round}.mc .g{fill:none;stroke:var(--dim);stroke-width:1.4;stroke-linecap:round}.mc .k{fill:var(--dim)}.mc .fw{fill:var(--wet)}.mc .fd{fill:var(--dry)}
+.li{border-top:1px solid var(--line);padding-block:13px;display:grid;gap:3px}.li b{font-size:18px;font-weight:600}.li.x b{text-decoration:line-through;color:var(--dim);font-weight:400}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:7px}.row button{min-height:44px;padding:7px 14px}
+.day{display:flex;align-items:center;gap:8px;margin-bottom:10px}.day h2{flex:1;text-align:center;font-size:20px}.day button{width:52px;font-size:22px;padding:0}.day button:disabled{opacity:.3}
+.end{margin-top:26px;border-top:2px solid var(--ink);padding-top:16px;display:grid;gap:12px}
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:100%;max-width:560px;max-height:none;height:100dvh;margin:0 auto}
+dialog::backdrop{background:#0009}
+@media(min-width:620px){dialog{height:auto;max-height:92dvh;margin:auto;border-radius:16px}}
+.d{display:flex;flex-direction:column;min-height:100%;height:100%}
+.dh{position:sticky;top:0;background:var(--bg);display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);z-index:2}
+.dh button{min-height:44px;padding:6px 14px}.dh h2{font-size:21px}
+.db{flex:1;overflow:auto;padding:18px 16px;display:grid;gap:24px;align-content:start}
+.df{padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:grid;gap:10px}
+.q h3{font-size:18px;margin-bottom:10px}
+.seg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.seg button{min-height:54px;font-weight:600;padding:8px}
+.seg button[aria-pressed=true]{background:var(--act);color:var(--actink);border-color:var(--act)}.seg.l{grid-template-columns:repeat(4,1fr)}.seg.l button{font-size:20px}
+.st{display:flex;gap:8px;max-width:260px}.st input{text-align:center;font-size:24px;font-weight:600}.st button{font-size:26px;width:64px;flex:none;padding:0}
+.rp{border:1px solid currentColor;border-radius:6px;padding:0 6px;font-size:14px;color:var(--act);font-weight:600;white-space:nowrap}
+.link{border:0;background:none;color:var(--act);font-weight:600;padding:8px 0;text-align:left;min-height:44px}
+.sum{font-size:20px;font-weight:600}
+.gl{display:grid;grid-template-columns:30px 1fr;gap:4px 10px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 0}.gl i{font-style:normal;grid-row:span 2}.gl.nx b{color:var(--act)}
+.login{max-width:380px;margin:9vh auto 0;display:grid;gap:18px}.login label{display:grid;gap:6px;font-weight:600}
+#toast{position:fixed;inset:auto 16px calc(88px + env(safe-area-inset-bottom));margin:auto;max-width:420px;background:var(--ink);color:var(--bg);border-radius:10px;padding:13px 16px;z-index:9;font-weight:600}
+#wm{position:fixed;inset:0;pointer-events:none;z-index:2147483000;opacity:.055}
+</style></head><body>
+<header hidden><div class="w"><h1>Innotek Floor</h1><span id="who"></span></div></header>
+<div id="net" hidden><div class="w" id="nett"></div></div>
+<main class="w" id="app"></main>
+<nav hidden aria-label="Pages"><div class="w" id="nav"></div></nav>
+<dialog id="dlg" aria-labelledby="dt"></dialog><div id="toast" role="status" hidden></div><div id="wm" aria-hidden="true"></div>
+<script>/* Innotek floor app: shared rules. This same file runs on the phone (index.html)
+   and in Google Apps Script (Floor.gs). Pure functions, no recipe numbers here:
+   the page is public code, so quantities, recipes and stock only ever come from
+   the server, and only for people allowed to see them.
+   Entry (e): id, t (time), by, k (move|step|put|data|prob|note), p (place), m (material)
+     move: to,a,u,left,lu,mix   step: s   put: a,u,nb{pr,grn,per},only   data: n,no,v{},mv,last
+     prob: s,n,ok   note: s   w[]: second entries   cf: differed once (never cleared)
+     st: settlement {i,by,t,n}   ch[]: change requests   h[]: history   x: cancelled */
+var CORE = (function () {
+  var TI = 'time', CK = 'chk', DAY = 864e5, IST = 330 * 6e4, MAXCH = 3, LATE = 3;
+  // place: [name, area, unit, usual next places, steps, dry?]
+  var MX = ['CB2', 'CB3'], CB = ['VT1', 'VT2', 'VT3', 'VT4'], VT = ['FEED', 'SETA', 'SETB'];
+  var P = {
+    MX: ['Pre-mixer', 'Pre-mix', 'level', MX, [], 1],
+    CB2: ['CB2', 'Cold blenders', 'level', CB, ['Cleaned']], CB3: ['CB3', 'Cold blenders', 'level', CB, ['Cleaned']],
+    VT1: ['VT1', 'Vertical tanks', 'level', VT, ['Drain', 'Decant']], VT2: ['VT2', 'Vertical tanks', 'level', VT, ['Drain', 'Decant']],
+    VT3: ['VT3', 'Vertical tanks', 'level', VT, ['Drain', 'Decant']], VT4: ['VT4', 'Vertical tanks', 'level', VT, ['Drain', 'Decant']],
+    SETA: ['Tank set A', 'Wash tanks', 'level', ['RDS', 'OCF', 'FEED'], ['Wash']], SETB: ['Tank set B', 'Wash tanks', 'level', ['RDS', 'OCF', 'FEED'], ['Wash']],
+    FEED: ['CF feed tank', 'Drum screen and centrifuge', 'level', ['RDS', 'PCF'], []], RDS: ['Drum screen (RDS)', 'Drum screen and centrifuge', 'level', ['PCF'], []],
+    PCF: ['Centrifuge', 'Drum screen and centrifuge', 'loft', ['LOFT', 'WET'], []], OCF: ['Old centrifuge', 'Drum screen and centrifuge', 'loft', ['LOFT', 'WET'], []],
+    LOFT: ['Loft tanks', 'Wet cake waiting', 'loft', ['DRY', 'WET'], []], WET: ['Jumbo bags, wet', 'Wet cake waiting', 'bags', ['DRY', 'LOFT'], []],
+    DRY: ['Dryer', 'Drying', 'loft', ['SRM', 'BRM', 'DBAG'], ['1st dry done', 'Redry done'], 1],
+    SRM: ['SRM blender', 'Blending and packing', 'bags', ['VIB', 'DBAG'], [], 1], BRM: ['BRM blender', 'Blending and packing', 'bags', ['VIB', 'DBAG'], [], 1],
+    VIB: ['Vibro', 'Blending and packing', 'bags', ['PACK', 'DBAG'], [], 1], DBAG: ['Jumbo bags, dry', 'Blending and packing', 'bags', ['VIB', 'SRM', 'BRM', 'DRY'], [], 1],
+    PACK: ['Packed bags', 'Blending and packing', 'bags', ['OUT'], [], 1],
+    ETP: ['ETP', 'Effluent treatment', 'level', [], ['Filter backwash', 'Area cleaned']], OUT: ['Dispatched', 'Blending and packing', 'bags', [], [], 1]
+  };
+  // Reprocess = the material goes back to an earlier stage. It never depends on a plan in the ERP.
+  var RANK = { MX: 0, CB2: 1, CB3: 1, VT1: 2, VT2: 2, VT3: 2, VT4: 2, SETA: 3, SETB: 3, FEED: 4, RDS: 5, PCF: 6, OCF: 6, LOFT: 7, WET: 7, DRY: 8, SRM: 9, BRM: 9, VIB: 10, DBAG: 10, PACK: 11, OUT: 12 }, STORE = ['LOFT', 'WET', 'DBAG'];
+  function backTo(from) { return Object.keys(RANK).filter(function (k) { return RANK[k] < RANK[from] && STORE.indexOf(k) < 0 && P[from][3].indexOf(k) < 0; }); }
+  function isBack(from, to) { return backTo(from).indexOf(to) >= 0; }
+  var COUNTED = ['Drain', 'Decant', 'Wash'], U = { level: 'Tank level', loft: 'Loft tanks', bags: 'Bags' };
+  // The data forms are private: they live in forms.js, which goes only into the Google script, never into the public page.
+  var FO = {}, GD = {}, QK = [];
+  function forms(x) { FO = x.FO || {}; GD = x.GD || {}; QK = x.QK || []; }
+  function getForms() { return { FO: FO, GD: GD, QK: QK }; }
+  // the list for one material in one place: n = how often done, last = newest entry, ok = finished
+  function guide(ev, p, l) {
+    var today = dayOf(Date.now());
+    return (GD[p] || []).map(function (g) {
+      var es = ev.filter(function (e) { return !e.x && e.p === p && e.m === l.m && (p === 'ETP' ? dayOf(e.t) === today : e.t >= l.since) && (g[0] === 'f' ? e.k === 'data' && e.n === g[1] : e.k === 'step' && e.s === g[1]); }).sort(function (a, b) { return a.t - b.t; });
+      var n = es.length + (g[0] === 's' && !es.length && l.steps && l.steps[g[1]] || 0), d = g[0] === 'f' ? fdef({ p: p, n: g[1] }) : { rep: COUNTED.indexOf(g[1]) >= 0 };
+      return { k: g[0], n: g[1], who: g[2], when: g[3], opt: !!g[4], rep: !!d.rep, times: n, es: es, ok: d.mv ? es.some(function (e) { return e.last; }) : n > 0 };
+    });
+  }
+  function nextOf(gs) { return gs.filter(function (g) { return !g.opt && !g.ok; })[0] || null; }
+  var PROBS = ['Power or MCB trip', 'Gas cylinder freeze', 'Choke or leak', 'Machine stopped', 'No material', 'Other'];
+
+  // trial = only movement, amount and time. No second entries, targets or report checks.
+  var cfg = { trial: 1 };
+
+  var clone = function (x) { return JSON.parse(JSON.stringify(x)); };
+  var has = function (o, k) { return o != null && o[k] != null && o[k] !== ''; };
+  var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  function dayOf(t) { return new Date(t + IST).toISOString().slice(0, 10); }
+  function dayStart(d) { return Date.parse(d + 'T00:00:00Z') - IST; }
+  function dayName(d, y) { var z = new Date(d + 'T00:00:00Z'); return WD[z.getUTCDay()] + ' ' + z.getUTCDate() + ' ' + MON[z.getUTCMonth()] + (y ? ' ' + z.getUTCFullYear() : ''); }
+  function tm(t) { var z = new Date(t + IST), h = z.getUTCHours(); return (h % 12 || 12) + ':' + pad(z.getUTCMinutes()) + (h < 12 ? ' am' : ' pm'); }
+  function dt(t) { var z = new Date(t + IST); return z.getUTCDate() + ' ' + MON[z.getUTCMonth()]; }
+  function since(t, now) { var h = Math.floor((now - t) / 36e5), d = Math.floor(h / 24); return d > 0 ? d + (d === 1 ? ' day' : ' days') : h > 0 ? h + (h === 1 ? ' hour' : ' hours') : 'just now'; }
+  var LV = { 25: 'quarter tank', 50: 'half tank', 75: 'three-quarter tank', 100: 'full tank' };
+  function am(a, u) { return a == null ? 'amount not recorded' : u === 'level' ? (LV[a] || a + '% of tank') : a + (u === 'loft' ? ' loft tank' : ' bag') + (+a === 1 ? '' : 's'); }
+
+  function fdef(e) { return (FO[e.p] || []).filter(function (z) { return z.n === e.n; })[0] || { n: e.n, s: '', f: [] }; }
+  function isQ(k) { return QK.indexOf(k) >= 0; }
+  function clean(v) { var o = {}; Object.keys(v || {}).forEach(function (k) { if (v[k] !== '' && v[k] != null && v[k] !== false) o[k] = v[k]; }); return o; }
+  function vals(e, v, dip) {
+    return fdef(e).f.filter(function (f) { return has(v, f[0]); }).map(function (f) {
+      var s = f[4] || f[1], x = v[f[0]];
+      if (f[2] === CK) return f[4] || f[1].toLowerCase();
+      if (x === true) return s + ' recorded';
+      return s + ' ' + x + (f[3] ? (f[3] === '%' ? '%' : ' ' + f[3]) : '') + (f[5] && dip ? ' (' + Math.round(dip(+x)) + ' kg)' : '');
+    }).join(', ');
+  }
+  function ws(e) { return e.w || []; }
+  function yn(e) { return e.k === 'step' || (e.k === 'put' && !e.m); }
+  function dif(e, w) {
+    if (w.no) return false;
+    if (e.k === 'data') return fdef(e).f.some(function (f) { return f[2] === 'num' && has(e.v, f[0]) && has(w.v, f[0]) && +e.v[f[0]] !== +w.v[f[0]]; });
+    if (yn(e)) return !!w.nd;
+    return (e.k === 'move' && w.to !== e.to) || +w.a !== +e.a || w.u !== e.u;
+  }
+  function ver(e, w) {
+    if (w && w.rec) return 'recorded';
+    if (e.k === 'data') return vals(e, (w || e).v || {}) || 'nothing';
+    if (e.k === 'step') return w && w.nd ? 'not done' : 'done';
+    if (yn(e)) return w && w.nd ? 'not empty' : 'empty';
+    if (e.nq) return 'recorded';
+    var z = w || e; return (e.k === 'move' ? P[z.to][0] + ', ' : '') + am(z.a, z.u);
+  }
+  function eff(e) {
+    var w = e.st && e.st.i >= 0 ? ws(e)[e.st.i] : null; if (!w) return e;
+    var o = clone(e);
+    if (e.k === 'data') { Object.keys(w.v || {}).forEach(function (k) { o.v[k] = w.v[k]; }); return o; }
+    if (w.nd) { o.skip = 1; return o; }
+    if (w.to) o.to = w.to; if (w.a != null) o.a = w.a; if (w.u) o.u = w.u; return o;
+  }
+  function pendc(e) { return (e.ch || []).filter(function (z) { return !z.st; })[0]; }
+  function missing(e) { return e.k === 'data' ? (fdef(e).lab || []).filter(function (k) { return !has(eff(e).v, k); }) : []; }
+
+  // ---- floor state ---------------------------------------------------------
+  function add(F, p, l, mix) {
+    var a = F[p] = F[p] || [], same = a.filter(function (x) { return x.m === l.m && (x.u === l.u || x.a == null); })[0];
+    if (same) {
+      same.es = (same.es || []).concat(l.es || []); if (l.rp) same.rp = 1;
+      if (same.a != null && l.a != null) same.a = l.u === 'level' ? Math.min(100, same.a + l.a) : same.a + l.a;
+      return;
+    }
+    if (mix && a.length) {
+      var all = a.concat([l]), k = all.every(function (x) { return x.a != null && x.u === l.u; }), ms = [];
+      all.forEach(function (x) { if (ms.indexOf(x.m) < 0) ms.push(x.m); });
+      F[p] = [{ m: ms.join(' + '), since: l.since, a: k ? Math.min(l.u === 'level' ? 100 : 1e9, all.reduce(function (s, x) { return s + x.a; }, 0)) : null, u: l.u, steps: {}, note: 'Mixed', es: all.reduce(function (s, x) { return s.concat(x.es || []); }, []) }];
+      return;
+    }
+    a.push(l);
+  }
+  function blank() { var F = {}; Object.keys(P).forEach(function (k) { F[k] = k === 'OUT' ? [] : null; }); return F; }
+  function replay(base, evs, until) {
+    var F = base ? clone(base) : blank(), bad = {};
+    evs.filter(function (e) { return !e.x && e.k !== 'prob' && e.k !== 'note' && (!until || e.t < until); }).sort(function (a, b) { return a.t - b.t || (a.id < b.id ? -1 : 1); }).forEach(function (e0) {
+      var e = eff(e0); if (e.skip) return;
+      var N = function (a, u) { return { m: e.m, since: e.t, a: a == null ? null : a, u: u || null, steps: {}, note: '', es: [e.id], nq: e.nb ? 1 : 0, hq: e.nq ? 1 : 0, rp: e.rp ? 1 : 0 }; };
+      if (e.k === 'put') { if (!e.m) { F[e.p] = []; return; } if (e.only) F[e.p] = []; add(F, e.p, N(e.a, e.u), 0); return; }
+      var l = (F[e.p] || []).filter(function (x) { return x.m === e.m; })[0];
+      if (!l) { bad[e.id] = 1; if (e.k === 'move') add(F, e.to, N(e.a, e.u), e.mix); return; }
+      if (e.k === 'data') { if (e.mv) { var lf = N(1, 'loft'); if (l.rp) lf.rp = 1; add(F, 'LOFT', lf, 0); if (e.last) F[e.p] = F[e.p].filter(function (x) { return x !== l; }); } return; }
+      if (e.k === 'step') { l.steps[e.s] = (l.steps[e.s] || 0) + 1; return; }
+      if (e.k === 'move') {
+        if (e.some || e.left != null) { l.a = e.left == null ? null : e.left; l.u = e.lu || l.u; l.es = [e.id]; } else F[e.p] = F[e.p].filter(function (x) { return x !== l; });
+        var nl = N(e.a, e.u); if (l.rp) nl.rp = 1; add(F, e.to, nl, e.mix);
+      }
+    });
+    return { F: F, bad: bad };
+  }
+  function lots(F) { var o = []; Object.keys(F).forEach(function (p) { if (p !== 'OUT') (F[p] || []).forEach(function (l) { var c = clone(l); c.p = p; o.push(c); }); }); return o; }
+  function isLate(l, now) { return l.m !== 'Effluent' && now - l.since >= LATE * DAY; }
+
+  // ---- who may see and do what ---------------------------------------------
+  function qOnly(e) { return !!e.nb || (e.k === 'data' && !fdef(e).f.some(function (f) { return f[2] !== TI && !isQ(f[0]); })); }
+  function closed(S, e, now) { var d = S.D[dayOf(e.t)]; return !!(d && d.ap && d.ap.done) || now - e.t > 3 * DAY; }
+  function seen(e, n) { return e.by === n || ws(e).some(function (w) { return w.by === n; }); }
+  function hid(S, e, me, now) {
+    if (cfg.trial) return false;
+    return !(me.own || e.x || e.st || e.k === 'prob' || e.k === 'note' || seen(e, me.n) || closed(S, e, now) || (qOnly(e) && !me.q) || (e.k === 'data' && !me.c && !me.q));
+  }
+  function inConflict(e, n) { return e.by === n || ws(e).some(function (w) { return w.by === n && !w.no; }); }
+  function canSettle(e, me) { return !!(me.own || (me.app && !inConflict(e, me.n))); }
+  function canDecide(z, me) { return !!((me.own || me.app) && z.by !== me.n); }
+
+  // what one person may receive. Quantities become true ("recorded"); entries not yet answered lose their numbers.
+  function redact(S, e0, me, now) {
+    var e = clone(e0), lb = missing(e0); if (lb.length) e.lb = lb;
+    if (!me.q) {
+      var rv = function (v) { Object.keys(v || {}).forEach(function (k) { if (isQ(k)) v[k] = true; }); };
+      rv(e.v); ws(e).forEach(function (w) { rv(w.v); if (e.nb && !w.no) { w.rec = 1; delete w.a; } });
+      if (e.nb) { e.nb = { pr: e.nb.pr }; e.a = null; e.nq = 1; }
+      (e.ch || []).forEach(function (z) { if (z.q) z.c = 'a quantity'; delete z.set; });
+      e.h = (e.h || []).map(function (h) { return h.q ? { t: h.s } : h; });
+    }
+    if (hid(S, e0, me, now)) {
+      ['a', 'u', 'left', 'v', 'w', 'ch', 'h', 'st', 'cf'].forEach(function (k) { delete e[k]; }); e.hid = 1;
+    }
+    return e;
+  }
+
+  // ---- the team's own evening reports (old form) ----------------------------
+  function nums(s) { var o = [], m, re = /(^|\D)(2[89]\d|3\d\d)(?!\d|\s*(?:kg|kgs|l|ltr|lit|litre|mm|rpm|°|%|bag|bags))/gi; while ((m = re.exec(String(s || '')))) { if (o.indexOf(m[2]) < 0) o.push(m[2]); re.lastIndex = m.index + m[0].length; } return o; }
+  var DONE = /complet|finish|\bdone\b|zal[ae]|jhal|zhal|jal[ae] ahe|kel[eai] ahe|कम्प्लीट|पूर्ण|झाल/i;
+  function issues(reps) {
+    var o = [];
+    (reps || []).forEach(function (r) {
+      var a = nums(r.batch), b = nums(r.rem); if (!a.length || !b.length || a.some(function (x) { return b.indexOf(x) >= 0; })) return;
+      o.push({ key: r.sid + '|' + r.proc, title: r.proc + ': which batch?', text: r.rep + ' wrote ' + a.join(', ') + ' in the batch box, but ' + b.join(', ') + ' in the remark.', opts: a.concat(b, ['Both']) });
+    });
+    return o;
+  }
+  function targets(tgs, reps) {
+    return (tgs || []).map(function (t) {
+      var same = (reps || []).filter(function (r) { return r.proc === t.proc && String(r.rem || r.batch).trim(); }), b = nums(t.batch + ' ' + t.rem), hit = 0, done = 0;
+      b.forEach(function (x) { var h = same.filter(function (r) { return nums(r.batch + ' ' + r.rem).indexOf(x) >= 0; }); if (h.length) hit++; if (h.some(function (r) { return DONE.test(r.rem); })) done++; });
+      var g = t.proc === 'Schedule Work' ? 'n' : b.length ? (done === b.length ? 'd' : hit ? 'p' : 'n') : same.some(function (r) { return DONE.test(r.rem); }) ? 'd' : same.length ? 'p' : 'n';
+      return { key: t.sid + '|' + t.proc + '|' + String(t.rem).slice(0, 40), proc: t.proc, batch: t.batch, text: t.rem, by: t.rep, team: t.team, guess: g,
+        said: same.slice(0, 3).map(function (r) { return r.rep + ': ' + r.rem; }) };
+    });
+  }
+
+  // ---- day status and master report ------------------------------------------
+  function ofDay(S, d) { return S.ev.filter(function (e) { return dayOf(e.t) === d; }); }
+  function open(S, d, rep) {
+    var ev = ofDay(S, d).filter(function (e) { return !e.x; }), D = S.D[d] || {};
+    return { ch: ev.filter(pendc), cf: ev.filter(function (e) { return e.cf && !e.st; }), mm: (cfg.trial ? [] : issues(rep && rep.r)).filter(function (i) { return !(D.mm || {})[i.key]; }) };
+  }
+  function openCount(o) { return o.ch.length + o.cf.length + o.mm.length; }
+  function txt(e0, dip) {
+    var e = eff(e0), w = P[e.p] ? P[e.p][0] : '';
+    if (e.k === 'note') return 'Note' + (w ? ' at ' + w : '') + (e.m ? ' (' + e.m + ')' : '') + ': ' + e.s;
+    if (e.k === 'prob') return 'Problem at ' + w + ': ' + e.s;
+    if (e.k === 'step') return e.m + ': ' + e.s + ' at ' + w;
+    if (e.hid) return e.k === 'data' ? e.m + ': ' + e.n + (e.no ? ' ' + e.no : '') + ' at ' + w : e.k === 'move' ? e.m + ' moved out of ' + w : w + ': contents recorded';
+    if (e.k === 'data') return e.m + ': ' + e.n + (e.no ? ' ' + e.no : '') + ' at ' + w + ', ' + vals(e, e.v, dip);
+    if (e.nb) return e.m + ' started in ' + w + (e.nb.pr ? ': ' + e.nb.pr : '') + (e.nq ? '' : ', ' + am(e.a, 'bags') + ' of NFG' + (e.nb.grn ? ' from ' + e.nb.grn : ''));
+    if (e.k === 'put') return e.m ? e.m + ' recorded in ' + w + ', ' + am(e.a, e.u) + (e.rp ? ' (reprocess)' : '') : w + ' recorded as empty';
+    return e.m + ': ' + w + ' to ' + P[e.to][0] + ', ' + am(e.a, e.u) + (e.left != null ? '; ' + am(e.left, e.lu) + ' left behind' : e.some ? '; some left behind' : '') + (e.rp ? ' (reprocess)' : '');
+  }
+  function stx(e) { return 'Settled by ' + e.st.by + ' at ' + tm(e.st.t) + ': ' + (e.st.i < 0 ? e.by : ws(e)[e.st.i].by) + ' is right. Reason: ' + e.st.n; }
+  function chs(z, i) { return 'Change ' + (i + 1) + ' of ' + MAXCH + ', by ' + z.by + ' at ' + tm(z.t) + ': ' + z.c + '. Reason: ' + z.why + '. ' + (!z.st ? 'Waiting for approval' : (z.st > 0 ? 'Approved by ' : 'Rejected by ') + z.ok.by + ' at ' + tm(z.ok.t)); }
+  // S must already be redacted for whoever will read the text. group=true hides every quantity again.
+  function master(S, d, rep, now, group, dip) {
+    if (group) { S = { base: S.base, D: S.D, ev: S.ev.map(function (e) { return redact(S, e, { n: '', own: 1, q: 0, c: 1 }, now); }) }; dip = null; }
+    var end = Math.min(now, dayStart(d) + DAY), ev = ofDay(S, d).filter(function (e) { return !e.x; }).sort(function (a, b) { return a.t - b.t; }), F = replay(S.base, S.ev, end).F, all = lots(F), D = S.D[d] || {}, out = ['*MASTER REPORT · ' + dayName(d, 1) + '*'];
+    var A = function (l) { return l.nq && l.hq ? 'NFG recorded' : am(l.a, l.u); }, k = function (n) { return ev.filter(function (e) { return e.k === n; }); };
+    var sec = function (h, a) { if (a.length) out.push('*' + h + '*\n' + a.map(function (x) { return '• ' + x; }).join('\n')); };
+    sec('NEW BATCHES', ev.filter(function (e) { return e.nb; }).map(function (e) { return txt(e); }));
+    sec('MOVED', k('move').map(function (e) { return tm(e.t) + ' ' + txt(e); }));
+    sec('READINGS', k('data').map(function (e) { return txt(e, dip); }));
+    sec('STEPS DONE', k('step').map(function (e) { return tm(e.t) + ' ' + txt(e); }));
+    sec('WAITING FOR LAB', ev.filter(function (e) { return missing(e).length; }).map(function (e) { return e.m + ': ' + e.n + ' ' + (e.no || ''); }));
+    sec('WAITING TOO LONG', all.filter(function (l) { return isLate(l, end); }).map(function (l) { return l.m + ' in ' + P[l.p][0] + ', ' + A(l) + ', ' + since(l.since, end); }));
+    sec('WHERE MATERIAL IS', Object.keys(P).filter(function (p) { return p !== 'OUT' && p !== 'ETP' && F[p] && F[p].length; }).map(function (p) { return P[p][0] + ': ' + F[p].map(function (l) { return l.m + (l.rp ? ', reprocess' : '') + ' (' + A(l) + ')'; }).join(', '); }));
+    sec('PROBLEMS', k('prob').map(function (e) { return P[e.p][0] + ': ' + e.s + (e.n ? ' - ' + e.n : '') + (e.ok ? ' (solved)' : ''); }));
+    sec('NOTES', k('note').map(function (e) { return (e.p ? P[e.p][0] + (e.m ? ', ' + e.m : '') + ': ' : '') + e.s + ' - ' + e.by; }));
+    if (rep) {
+      var tg = targets(rep.t, rep.r), mk = function (t) { return (D.tg || {})[t.key] || t.guess; };
+      if (tg.length) sec('TARGETS', tg.map(function (t) { return { d: 'Done', p: 'Partly', n: 'Not done' }[mk(t)] + ' · ' + t.proc + ': ' + String(t.text || t.batch).replace(/\s+/g, ' '); }));
+    }
+    sec('NOT REPORTED', Object.keys(F).filter(function (p) { return F[p] === null; }).map(function (p) { return P[p][0]; }));
+    sec('DIFFERENCES', ev.filter(function (e) { return e.cf; }).map(function (e) { return (e.m || P[e.p][0]) + ': ' + [e.by + ' ' + ver(e)].concat(ws(e).filter(function (w) { return !w.no; }).map(function (w) { return w.by + ' ' + ver(e, w); })).join(' / ') + '. ' + (e.st ? stx(e) : 'Open'); }));
+    if (D.ap && D.ap.done) out.push('_Approved by ' + Object.keys(D.ap.by).join(' and ') + '_');
+    return out.join('\n\n');
+  }
+
+  // ---- actions: the only way anything changes ---------------------------------
+  // S = {ev:[], D:{day:{}}, base, set:{}}, me = {n,own,app,q,c,m}. Returns what to save.
+  function fail(m) { var e = new Error(m); e.user = 1; throw e; }
+  function act(S, me, a, now, rep, approvers) {
+    var out = { ev: [], day: [], set: 0, log: '' };
+    var get = function (id) { return S.ev.filter(function (e) { return e.id === id; })[0] || fail('That entry was not found. Please refresh.'); };
+    var str = function (v, n) { return String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b-\u001f]/g, ' ').trim().slice(0, n); };
+    var num = function (v, max) { v = +v; if (!(v > 0) || v > (max || 1e6)) fail('Please give a proper amount.'); return Math.round(v * 1000) / 1000; };
+    var unit = function (u) { return U[u] ? u : fail('Unknown unit.'); }, place = function (p) { return P[p] ? p : fail('Unknown place.'); };
+    var fields = function (e, v) {
+      var o = {}; fdef(e).f.forEach(function (f) {
+        var x = (v || {})[f[0]]; if (x == null || x === '' || x === false) return;
+        if (isQ(f[0]) ? !me.q : !me.c) return;
+        if (f[2] === CK) o[f[0]] = true; else if (f[2] === TI) { if (!/^\d\d:\d\d$/.test(x)) fail('Please check the time.'); o[f[0]] = x; } else if (Array.isArray(f[2])) { if (f[2].indexOf(x) >= 0) o[f[0]] = x; } else { x = +x; if (isNaN(x) || Math.abs(x) > 1e6) fail(f[1] + ' is not a proper number.'); o[f[0]] = x; }
+      }); if (!Object.keys(o).length) fail('Nothing to save, or you do not have the right for these fields.'); return o;
+    };
+    var mark = function (e, msg) { out.ev.push(e); dirty(dayOf(e.t)); out.log = msg; };
+    var dirty = function (d) { var D = S.D[d]; if (D && D.ap && Object.keys(D.ap.by || {}).length) { (D.was = D.was || []).push({ by: Object.keys(D.ap.by), t: now, why: me.n }); D.ap = { by: {} }; out.day.push(d); } };
+    var needQ = function () { if (!me.q) fail('Only the core team can write quantities.'); };
+    var e, z, w;
+
+    if (a.a === 'add') {
+      var i = a.e || {}, dup = S.ev.filter(function (x) { return x.id === i.id; })[0]; if (dup) return out;
+      if (!/^[\w-]{6,40}$/.test(i.id || '')) fail('Bad entry id.');
+      var t = +i.t || now; if (t > now + 5 * 6e4) t = now; if (t < now - 4 * DAY) fail('That is more than 4 days ago. Ask an owner.');
+      e = { id: i.id, t: t, at: now, by: me.n, k: i.k };
+      if (i.k === 'note') { e.s = str(i.s, 600) || fail('The note is empty.'); if (i.p) e.p = place(i.p); if (i.m) e.m = str(i.m, 80); }
+      else {
+        e.p = place(i.p);
+        if (i.k === 'prob') { e.s = PROBS.indexOf(i.s) >= 0 ? i.s : fail('Choose a problem.'); e.n = str(i.n, 400); }
+        else if (i.k === 'data') {
+          e.m = str(i.m, 80) || fail('Choose the material.'); e.n = i.n; var d = fdef(e); if (!d.f.length) fail('Unknown form.'); e.v = fields(e, i.v);
+          if (d.rep) e.no = S.ev.filter(function (x) { return !x.x && x.k === 'data' && x.p === e.p && x.m === e.m && x.n === e.n; }).length + 1;
+          if (d.mv) { e.mv = 1; if (i.last) e.last = 1; }
+        } else {
+          if (!me.m) fail('You do not have the right to record moves.');
+          if (i.k === 'step') { e.m = str(i.m, 80); if (P[e.p][4].indexOf(i.s) < 0) fail('Unknown step.'); e.s = i.s; }
+          else if (i.k === 'move') {
+            e.m = str(i.m, 80) || fail('Choose the material.'); e.to = place(i.to); if (e.to === e.p) fail('It is already there.'); e.u = unit(i.u); e.a = num(i.a, e.u === 'level' ? 100 : 500); if (i.mix) e.mix = 1; if (i.rp) e.rp = 1;
+            if (i.left != null && i.left !== '') { e.lu = unit(i.lu); e.left = num(i.left, e.lu === 'level' ? 100 : 500); }
+          } else if (i.k === 'put') {
+            e.m = str(i.m, 80); if (i.only) e.only = 1;
+            if (e.m) { e.u = unit(i.u); e.a = num(i.a, e.u === 'level' ? 100 : 500); }
+            if (e.m && !i.nb && i.rp) e.rp = 1;
+            if (i.nb) {
+              needQ(); if (!/^Batch \d{2,5}$/.test(e.m)) fail('Please give a batch number.');
+              if (S.ev.some(function (x) { return !x.x && x.nb && x.m === e.m; })) fail(e.m + ' has already been started.');
+              e.u = 'bags'; e.nb = { pr: str(i.nb.pr, 20), grn: str(i.nb.grn, 30), per: +i.nb.per || 0 };
+            }
+          } else fail('Unknown entry.');
+        }
+      }
+      S.ev.push(e); mark(e, 'wrote: ' + txt(e)); return out;
+    }
+    if (a.a === 'wit') {
+      e = get(a.id); if (e.x) fail('This entry was cancelled.'); if (seen(e, me.n)) fail('You have already answered this one.'); if (e.k === 'prob' || e.k === 'note') fail('No second entry needed here.');
+      w = { by: me.n, t: now }; var r = a.w || {};
+      if (r.no) w.no = 1;
+      else if (e.k === 'data') w.v = fields(e, r.v);
+      else if (yn(e)) { if (r.nd) w.nd = 1; }
+      else { if (e.nb) needQ(); w.u = unit(r.u); w.a = num(r.a, w.u === 'level' ? 100 : 500); if (e.k === 'move') w.to = place(r.to); }
+      (e.w = ws(e)).push(w); var df = dif(e, w); if (df) e.cf = 1; out.dif = df;
+      mark(e, (w.no ? 'did not see: ' : df ? 'wrote something different for: ' : 'confirmed: ') + txt(e)); if (w.no) { out.log = 'did not see: ' + txt(e); } return out;
+    }
+    if (a.a === 'edit') {
+      e = get(a.id); if (e.x) fail('This entry was cancelled.'); if (pendc(e)) fail('A change on this entry is already waiting for approval.');
+      var c = [], fl = [], fv = {}, set = {}, qc = 0, mine = e.by === me.n;
+      if (a.x) { if (!mine && !me.own) fail('Only the writer or an owner can cancel it.'); c.push('cancel this entry'); set.x = 1; }
+      else {
+        if (mine && has(a, 'val') && e.a != null && +a.val !== +e.a) { if (e.nb) { needQ(); qc = 1; } set.a = num(a.val, e.u === 'level' ? 100 : 500); c.push(am(e.a, e.u) + ' to ' + am(set.a, e.u)); }
+        if (mine && a.to && e.k === 'move' && a.to !== e.to) { set.to = place(a.to); c.push(P[e.to][0] + ' to ' + P[a.to][0]); }
+        if (e.k === 'data' && a.v) fdef(e).f.forEach(function (f) {
+          var k = f[0], ok = isQ(k) ? me.q : me.c; if (!ok || a.v[k] === undefined || a.v[k] === true && f[2] !== CK) return;
+          var old = has(e.v, k) ? e.v[k] : '', nv = a.v[k] === '' || a.v[k] === false || a.v[k] == null ? '' : f[2] === CK ? true : f[2] === 'num' ? +a.v[k] : String(a.v[k]).slice(0, 20);
+          if (nv !== nv) fail(f[1] + ' is not a proper number.'); if (String(old) === String(nv)) return; var s = f[4] || f[1]; if (isQ(k)) qc = 1;
+          if (old === '') { fv[k] = nv; fl.push(s + (nv === true ? '' : ' ' + nv)); } else if (mine) { (set.v = set.v || {})[k] = nv; c.push(s + ' ' + old + ' to ' + (nv === '' ? 'blank' : nv)); }
+        });
+      }
+      if (!c.length && !fl.length) return out;
+      if (c.length) {
+        if ((e.ch || []).length >= MAXCH) fail('This entry has already been changed ' + MAXCH + ' times.');
+        var why = str(a.why, 200) || fail('Please write the reason.');
+        (e.ch = e.ch || []).push({ by: me.n, t: now, c: c.join(' and '), q: qc, why: why, set: set, st: 0, aft: e.cf ? 1 : 0 });
+      }
+      if (fl.length) { Object.keys(fv).forEach(function (k) { e.v[k] = fv[k]; }); (e.h = e.h || []).push({ t: me.n + ' added ' + fl.join(', ') + ' at ' + tm(now), q: qc, s: me.n + ' added a quantity at ' + tm(now) }); if (ws(e).some(function (x) { return dif(e, x); })) e.cf = 1; }
+      mark(e, (c.length ? 'asked for a change (' + c.join(' and ') + ') on: ' : 'added ' + fl.join(', ') + ' to: ') + txt(e)); return out;
+    }
+    if (a.a === 'dec') {
+      e = get(a.id); z = pendc(e) || fail('Nothing is waiting on this entry.'); if (!canDecide(z, me)) fail(z.by === me.n ? 'Nobody approves their own change.' : 'Only an approver or an owner can approve.');
+      z.st = a.ok ? 1 : -1; z.ok = { by: me.n, t: now };
+      if (a.ok) {
+        if (z.set.x) e.x = 1; if (z.set.a != null) e.a = z.set.a; if (z.set.to) { e.to = z.set.to; if (isBack(e.p, e.to)) e.rp = 1; else delete e.rp; }
+        if (z.set.v) { Object.keys(z.set.v).forEach(function (k) { e.v[k] = z.set.v[k]; }); e.v = clean(e.v); }
+        if (ws(e).some(function (x) { return dif(e, x); })) e.cf = 1;
+        if (e.st && !z.set.x) { (e.sh = e.sh || []).push(stx(e) + ' (reopened by an approved change)'); delete e.st; }
+      }
+      mark(e, (a.ok ? 'approved' : 'rejected') + ' the change by ' + z.by + ' (' + z.c + ')'); return out;
+    }
+    if (a.a === 'settle') {
+      e = get(a.id); if (!e.cf) fail('There is no difference here.'); if (!canSettle(e, me)) fail(me.app ? 'This includes your own entry, so somebody else must settle it.' : 'Only an approver or an owner can settle this.');
+      var ix = +a.i; if (!(ix === -1 || (ws(e)[ix] && !ws(e)[ix].no))) fail('Choose which one is right.'); var n = str(a.n, 200) || fail('Please write how you know.');
+      if (e.st) (e.sh = e.sh || []).push(stx(e)); e.st = { i: ix, by: me.n, t: now, n: n }; mark(e, 'settled a difference: ' + stx(e)); return out;
+    }
+    if (a.a === 'ok') { e = get(a.id); if (e.k !== 'prob') fail('Not a problem entry.'); e.ok = e.ok ? 0 : { by: me.n, t: now }; mark(e, (e.ok ? 'marked solved: ' : 'reopened: ') + txt(e)); return out; }
+    if (a.a === 'tg' || a.a === 'mm' || a.a === 'ap') {
+      if (!/^\d{4}-\d\d-\d\d$/.test(a.d || '')) fail('Bad date.'); if (!me.app && !me.own) fail('Only an approver or an owner can do this.');
+      var D = S.D[a.d] = S.D[a.d] || { ap: { by: {} } };
+      if (a.a === 'tg') { if (['d', 'p', 'n'].indexOf(a.v) < 0) fail('Bad mark.'); dirty(a.d); (D.tg = D.tg || {})[str(a.key, 200)] = a.v; out.log = 'marked a target ' + a.v + ' for ' + a.d; }
+      else if (a.a === 'mm') { dirty(a.d); (D.mm = D.mm || {})[str(a.key, 200)] = { v: str(a.v, 60), by: me.n, t: now }; out.log = 'settled a report disagreement: ' + str(a.v, 60); }
+      else {
+        if (!me.app) fail('Only the two approvers approve the report.'); if (a.d > dayOf(now)) fail('That day has not come yet.');
+        if (ofDay(S, a.d).some(function (x) { return hid(S, x, me, now); })) fail('Some entries by others still need your answer.');
+        var oc = openCount(open(S, a.d, rep)); if (oc) fail(oc + ' item' + (oc > 1 ? 's are' : ' is') + ' still open in Check.');
+        D.ap = D.ap || { by: {} }; D.ap.by[me.n] = now; D.ap.done = approvers.every(function (x) { return D.ap.by[x]; }); if (D.ap.done) D.rev = (D.rev || 0) + 1; out.log = 'approved the report of ' + a.d;
+      }
+      if (out.day.indexOf(a.d) < 0) out.day.push(a.d); return out;
+    }
+    if (a.a === 'prod') { needQ(); (S.set.prod = S.set.prod || {})[str(a.m, 80)] = str(a.pr, 20); out.set = 1; out.log = 'set the product of ' + str(a.m, 80) + ' to ' + str(a.pr, 20); return out; }
+    if (a.a === 'od' || a.a === 'rec') {
+      if (!me.own) fail('Only an owner can do this.'); out.set = 1;
+      if (a.a === 'od') { if (!/^\d{4}-\d\d-\d\d$/.test(a.d || '')) fail('Please give the opening day.'); var it = {}; Object.keys(a.it || {}).slice(0, 60).forEach(function (k) { var x = +a.it[k]; if (a.it[k] !== '' && x >= 0) it[str(k, 40)] = x; }); if (!Object.keys(it).length) fail('Please type the counted stock.'); S.set.od = { d: a.d, it: it, by: me.n, t: now, rev: ((S.set.od || {}).rev || 0) + 1 }; out.log = 'set the opening stock for ' + a.d; }
+      else { S.set.rec = S.set.rec || {}; S.set.rec[str(a.pr, 20)] = { by: me.n, t: now }; out.log = 'approved the suggested recipe for ' + str(a.pr, 20); }
+      return out;
+    }
+    fail('Unknown action.');
+  }
+
+  function view(S, me, now) { return S.ev.map(function (e) { return redact(S, e, me, now); }); }
+  return { P: P, cfg: cfg, forms: forms, getForms: getForms, guide: guide, nextOf: nextOf, backTo: backTo, isBack: isBack, U: U, PROBS: PROBS, COUNTED: COUNTED, TI: TI, CK: CK, MAXCH: MAXCH, LATE: LATE, DAY: DAY, clone: clone, has: has, dayOf: dayOf, dayStart: dayStart, dayName: dayName, tm: tm, dt: dt, since: since, am: am, fdef: fdef, isQ: isQ, clean: clean, vals: vals, ws: ws, yn: yn, dif: dif, ver: ver, eff: eff, pendc: pendc, missing: missing, replay: replay, blank: blank, lots: lots, isLate: isLate, qOnly: qOnly, seen: seen, hid: hid, canSettle: canSettle, canDecide: canDecide, redact: redact, nums: nums, issues: issues, targets: targets, ofDay: ofDay, open: open, openCount: openCount, txt: txt, stx: stx, chs: chs, master: master, act: act, view: view };
+})();
+</script>
+<script></script>
+<script>
+(function () {
+'use strict';
+var API = 'https://script.google.com/macros/s/AKfycbz3qfcu8lg_j-wAvAG94yNiVGh_XvNNSQDT_VZovvQ1A6DO9kUHHI_DQFWD0QPoCERL/exec', DEMO = typeof demoApi === 'function', KEY = 'innotek-floor-1';
+var $ = function (i) { return document.getElementById(i); }, E = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt() + ';'; }); };
+var P = CORE.P, am = CORE.am, me = null, SV = null, L = null, F = {}, Q = [], bad = [], tok = '', tab = 'floor', day = CORE.dayOf(Date.now()), stk = [], busy = 0, off = 0, timer = 0, must = 0, draft = {}, loginErr = '';
+var store = { get: function () { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }, set: function () { try { localStorage.setItem(KEY, JSON.stringify({ tok: tok, SV: SV, Q: Q, bad: bad, must: must })); } catch (e) {} }, wipe: function () { try { localStorage.removeItem(KEY); } catch (e) {} } };
+var nid = function () { return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 9); };
+var plural = function (n, a, b) { return n + ' ' + (n === 1 ? a : b); };
+
+// ---- talking to Google. Everything is kept on the phone until Google has answered.
+function call(o) {
+  o.app = 'floor'; if (tok && o.do !== 'login') o.tok = tok;
+  if (DEMO) return demoApi(o);
+  var fd = new FormData(); Object.keys(o).forEach(function (k) { if (o[k] != null) fd.append(k, o[k]); });
+  var ab = new AbortController(), t = setTimeout(function () { ab.abort(); }, 45000);
+  return fetch(API, { method: 'POST', body: fd, signal: ab.signal }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).finally(function () { clearTimeout(t); });
+}
+function sync(force) {
+  if (!tok || must) return Promise.resolve(); if (busy) { busy = 2; return Promise.resolve(); }
+  busy = 1; clearTimeout(timer); var sent = Q.slice(0, 40), was = tok; net();
+  return call({ do: 'sync', acts: JSON.stringify(sent), v: force || !SV ? '' : SV.v, pd: SV ? SV.d : '', d: day }).then(function (j) {
+    if (was !== tok) return;
+    if (j.auth) { signOut('Please sign in again.', 1); return; }
+    if (j.must) { must = 1; store.set(); draw(); return; }
+    if (j.err) throw new Error(j.err);
+    off = 0; if (j.same) return;
+    var done = {}; (j.res || []).forEach(function (r) { done[r.k] = 1; if (r.err) bad.push({ t: Date.now(), e: r.err, a: (sent.filter(function (a) { return a.k === r.k; })[0] || {}).label || '' }); });
+    Q = Q.filter(function (a) { return !done[a.k]; }); delete j.res; SV = j; me = j.me; store.set(); calc(); draw(1);
+  }).catch(function () { if (was === tok) off = 1; }).then(function () { var again = busy === 2; busy = 0; net(); if (tok && !must) timer = setTimeout(sync, again ? 50 : Q.length ? 15000 : 45000); });
+}
+function act(a, label) { a.k = nid(); a.label = label; Q.push(a); store.set(); calc(); draw(1); say(navigator.onLine === false ? 'Kept on this phone. It goes when there is signal.' : 'Saved'); sync(); }
+function say(t) { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(say.t); say.t = setTimeout(function () { $('toast').hidden = true; }, 2600); }
+function net() { var n = Q.length, t = n && off ? 'No signal. ' + plural(n, 'entry is', 'entries are') + ' kept on this phone and will be sent on their own.' : off && SV ? 'No signal. You see the floor as of ' + CORE.tm(SV.now) + '. You can still record.' : ''; $('net').hidden = !t; $('nett').textContent = t; }
+function calc() {
+  if (!SV) return; me = SV.me; L = { ev: CORE.clone(SV.ev), D: CORE.clone(SV.D), base: SV.base, set: {} };
+  if (SV.forms) CORE.forms(SV.forms);
+  Q.forEach(function (a) { try { CORE.act(L, me, CORE.clone(a), Date.now(), null, SV.apr); } catch (e) {} });
+  var r = CORE.replay(L.base, L.ev); F = r.F; L.bad = r.bad;
+}
+
+// ---- drawings: [body, top, bottom, details]
+var HOP = function (i) { var x = 8 + i * 25; return 'M' + x + ' 14h19v36l-5 14h-9l-5-14z'; }, TK = function (i) { return 'M' + (8 + i * 25) + ' 22h20v50h-20z'; }, six = [0, 1, 2, 3, 4, 5];
+var RIB = ['M20 28h112v20a26 26 0 0 1-26 26H46a26 26 0 0 1-26-26z', 28, 74, '<path class="g" d="M28 50q9-20 18 0t18 0 18 0 18 0 18 0"/><path class="b" d="M138 40h16v20h-16z"/><path class="g" d="M40 74v12M112 74v12M30 22h92"/>'],
+FT = ['M34 26h92v48H34z', 26, 74, '<path class="b" d="M70 6h20v12H70z"/><path class="g" d="M80 18v40M58 60h44M126 66h18v14"/>'],
+CF = ['M28 22h72a26 26 0 0 1 0 52H28z', 22, 74, '<circle class="o" cx="98" cy="48" r="17"/><path class="g" d="M28 48h52"/><path class="b" d="M6 36h22v24H6z"/><path class="g" d="M110 72l10 16h16"/>'];
+var ART = { MX: RIB, SRM: RIB, BRM: RIB, FEED: FT, PCF: CF, OCF: CF,
+CB2: ['M42 22h76v36L98 78H62L42 58z', 22, 78, '<path class="g" d="M34 26v34l22 22M126 26v34l-22 22"/><path class="b" d="M68 4h24v13H68z"/><path class="g" d="M80 17v46M58 62h44M62 46h36"/>'],
+VT1: ['M54 8h52v56L92 78H68L54 64z', 8, 78, '<path class="g" d="M58 78v10M102 78v10M80 78v10h26M114 12v66M122 12v66M114 22h8M114 34h8M114 46h8M114 58h8M114 70h8"/>'],
+SETA: [six.map(TK).join(''), 22, 72, '<path class="g" d="M8 80h146M18 72v8M43 72v8M68 72v8M93 72v8M118 72v8M143 72v8"/>'],
+RDS: ['M20 22l116 14v30L20 58z', 22, 66, '<ellipse class="b" cx="20" cy="40" rx="8" ry="18"/><ellipse class="o" cx="136" cy="51" rx="6" ry="15"/><path class="g" d="M40 30l-4 24M58 32l-4 24M76 34l-4 25M94 36l-4 25M112 39l-4 24M34 66l-6 20M124 70l6 16"/>'],
+LOFT: [six.map(HOP).join(''), 14, 64, '<path class="g" d="M4 72h152M8 72v14M152 72v14"/>'],
+WET: ['M10 30h40v46H10zM60 30h40v46H60zM110 30h40v46h-40z', 30, 76, '<path class="g" d="M14 30q4-14 10-14M46 30q-4-14-10-14M64 30q4-14 10-14M96 30q-4-14-10-14M114 30q4-14 10-14M146 30q-4-14-10-14M6 82h148"/>'],
+DRY: ['M16 44h128v22H16z', 44, 66, '<path class="o" d="M24 44l14-22h78l14 22M70 22V6h16v16"/><path class="g" d="M34 86V68M56 86V68M78 86V68M100 86V68M122 86V68M144 60h12v16"/>'],
+VIB: ['M40 18h80v18H40zM46 40h68v18H46z', 18, 58, '<path class="g" d="M54 58l-4 5 8 5-8 5 6 5M106 58l-4 5 8 5-8 5 6 5M36 80h88M120 28h22v20"/>'],
+PACK: ['M28 54h32v18H28zM64 54h32v18H64zM100 54h32v18h-32zM46 33h32v18H46zM82 33h32v18H82zM64 12h32v18H64z', 12, 72, '<path class="o" d="M20 76h120v5H20z"/>'],
+OUT: ['M10 28h86v42H10z', 28, 70, '<path class="o" d="M96 40h28l16 16v14H96z"/><circle class="k" cx="34" cy="76" r="8"/><circle class="k" cx="118" cy="76" r="8"/>'] };
+ART.CB3 = ART.CB2; ART.VT2 = ART.VT3 = ART.VT4 = ART.VT1; ART.SETB = ART.SETA; ART.DBAG = ART.WET;
+function pic(p) {
+  var z = ART[p], a = F[p] || [], l = a[0], h = !a.length ? 0 : l.u === 'level' && l.a != null ? l.a : 60, n = a.reduce(function (s, x) { return s + (x.u === 'loft' && x.a || 0); }, 0), cl = p === 'LOFT' && n ? six.slice(0, Math.min(6, n)).map(HOP).join('') : z[0]; if (p === 'LOFT' && n) h = 100;
+  var id = 'c' + p + (stk.length ? 'd' : '');
+  return '<svg class="mc" viewBox="0 0 160 92" aria-hidden="true"><clipPath id="' + id + '"><path d="' + cl + '"/></clipPath><path class="b" d="' + z[0] + '"/>' + (h ? '<rect y="' + (z[2] - (z[2] - z[1]) * h / 100) + '" width="160" height="92" clip-path="url(#' + id + ')" class="' + (P[p][5] ? 'fd' : 'fw') + '"/>' : '') + '<path class="o" d="' + z[0] + '"/>' + z[3] + '</svg>';
+}
+
+// ---- pages
+var places = function () { return Object.keys(P).filter(function (p) { return p !== 'OUT' && p !== 'ETP'; }); };
+var tag = function (l) { return l.rp ? ' <span class="rp">reprocess</span>' : ''; };
+var amt = function (l) { return l.nq && l.hq ? 'NFG recorded' : am(l.a, l.u); };
+function floor() {
+  var areas = []; places().forEach(function (p) { if (areas.indexOf(P[p][1]) < 0) areas.push(P[p][1]); }); var now = Date.now();
+  return errs() + areas.map(function (ar) {
+    var ps = places().filter(function (p) { return P[p][1] === ar; }), full = ps.filter(function (p) { return (F[p] || []).length; }), emp = ps.filter(function (p) { return !(F[p] || []).length; });
+    return '<section class="area"><h2>' + ar + '</h2>' + full.map(function (p) {
+      return '<button class="v" data-p="' + p + '">' + pic(p) + '<span><h3>' + P[p][0] + '</h3>' + F[p].map(function (l) { var late = CORE.isLate(l, now); return '<span style="display:block"><b>' + E(l.m) + '</b>' + tag(l) + '<br><span class="m">' + amt(l) + ', </span><span class="' + (late ? 'r' : 'm') + '" ' + (late ? 'style="font-size:15px"' : '') + '>' + CORE.since(l.since, now) + '</span></span>'; }).join('') + '</span><span class="go2">' + (me.m ? 'Move' : 'Open') + '</span></button>';
+    }).join('') + (emp.length ? '<div class="emp">' + emp.map(function (p) { return '<button data-p="' + p + '">' + P[p][0] + (F[p] === null ? ', not reported' : ', empty') + '</button>'; }).join('') + '</div>' : '') + '</section>';
+  }).join('');
+}
+function errs() { return bad.map(function (b, i) { return '<div class="li"><b class="r">Not saved: ' + E(b.a) + '</b><span>' + E(b.e) + '</span><div class="row"><button data-dis="' + i + '">OK</button></div></div>'; }).join(''); }
+function line(e0) {
+  var e = CORE.eff(e0), a = P[e.p] ? P[e.p][0] : '';
+  if (e.k === 'move') return { h: e.m, s: a + ' to ' + P[e.to][0] + ', ' + am(e.a, e.u) + (e.left != null ? '. ' + am(e.left, e.lu) + ' left behind' : '') + (e.rp ? '. Reprocess' : '') };
+  if (e.nb) return { h: e.m, s: 'Started in ' + a + (e.nq ? '' : ', ' + am(e.a, 'bags') + ' of NFG') };
+  if (e.k === 'put') return { h: e.m || a, s: e.m ? (e.only ? 'Corrected: ' : 'Put in ') + a + (e.only ? ' holds ' : ', ') + am(e.a, e.u) + (e.rp ? '. Reprocess' : '') : 'Marked empty' };
+  return { h: e.m || a, s: CORE.txt(e) };
+}
+function moves() {
+  var now = Date.now(), today = CORE.dayOf(now), t0 = CORE.dayOf(SV.t0), ev = CORE.ofDay(L, day).sort(function (a, b) { return b.t - a.t; }), D = L.D[day] || {}, ap = D.ap || { by: {} }, wait = ev.filter(CORE.pendc).length, inQ = {}; Q.forEach(function (a) { if (a.e) inQ[a.e.id] = 1; });
+  var h = errs() + '<div class="day"><button data-day="-1" aria-label="Day before" ' + (day <= t0 ? 'disabled' : '') + '>‹</button><h2>' + (day === today ? 'Today, ' : '') + CORE.dayName(day) + '</h2><button data-day="1" aria-label="Next day" ' + (day >= today ? 'disabled' : '') + '>›</button></div>';
+  h += ev.length ? ev.map(function (e) {
+    var x = line(e), z = CORE.pendc(e), left = CORE.MAXCH - (e.ch || []).length;
+    return '<div class="li ' + (e.x ? 'x' : '') + '"><b>' + E(x.h) + '</b><span>' + E(x.s) + '</span><span class="m">' + CORE.tm(e.t) + ', ' + E(e.by) + (e.x ? ', cancelled' : '') + (inQ[e.id] ? ', waiting to be sent' : '') + '</span>' + (e.ch || []).map(function (c, i) { return '<span class="' + (c.st ? 'm' : 'r') + '">' + E(CORE.chs(c, i)) + '</span>'; }).join('') + (L.bad[e.id] && !e.x ? '<span class="r">Please check: the material was not there at that time.</span>' : '') +
+      (e.x || inQ[e.id] ? '' : z ? (CORE.canDecide(z, me) ? '<div class="row"><button data-dec="' + e.id + '" data-v="1">Approve change</button><button data-dec="' + e.id + '" data-v="0">Reject</button></div>' : '') : e.by === me.n && left > 0 ? '<div class="row"><button data-ed="' + e.id + '">Correct this</button></div>' : '') + '</div>';
+  }).join('') : '<p class="m" style="padding-block:20px">Nothing recorded on this day.</p>';
+  if (ev.length) {
+    h += '<div class="end"><h2>End of day</h2>' + SV.apr.map(function (n) { return '<span>' + E(n) + ': ' + (ap.by[n] ? 'approved at ' + CORE.tm(ap.by[n]) : '<span class="m">not approved yet</span>') + '</span>'; }).join('') +
+      (me.app && !ap.by[me.n] ? '<button class="go" data-ap ' + (wait ? 'disabled' : '') + '>Approve ' + CORE.dayName(day) + '</button>' + (wait ? '<span class="r">' + plural(wait, 'change is', 'changes are') + ' waiting above.</span>' : '') : '') +
+      (ap.done ? '<button data-copy="g">Copy for the WhatsApp group</button>' : '<span class="m">After both approve, it can be shared and goes into the ERP.</span>') + '</div>';
+  }
+  return h;
+}
+function owners() {
+  var pub = SV.erp && SV.erp.at;
+  return '<h2>People</h2><p class="m" style="margin:6px 0 14px">Give each person their first PIN. They choose their own at the first sign in.</p>' + SV.ps.map(function (p) {
+    return '<div class="li"><b>' + E(p.n) + '</b><span class="m">Sign-in name: ' + E(p.u) + (p.own ? ', owner' : p.app ? ', approves the day' : '') + (p.seen ? '. Last sign in ' + CORE.dt(p.seen) + ', ' + CORE.tm(p.seen) : '. Not signed in yet') + '</span>' + (p.first ? '<span>First PIN: <strong>' + E(p.first) + '</strong></span>' : '') + (p.on ? '' : '<span class="r">Switched off</span>') +
+      '<div class="row"><button data-own="pin" data-u="' + E(p.u) + '">New first PIN</button>' + (p.own ? '' : '<button data-own="on" data-u="' + E(p.u) + '">' + (p.on ? 'Switch off' : 'Switch on') + '</button><button data-own="q" data-u="' + E(p.u) + '" aria-pressed="' + !!p.q + '">Sees NFG quantity: ' + (p.q ? 'yes' : 'no') + '</button>') + '</div></div>';
+  }).join('') + '<div class="end"><h2>ERP</h2><span>' + (pub ? 'Last connected ' + CORE.dt(pub) + ', ' + CORE.tm(pub) : 'Not connected yet') + '</span>' + ((SV.erp || {}).msg || []).map(function (m) { return '<span class="m">' + E(m) + '</span>'; }).join('') + '</div>';
+}
+function signIn() {
+  return '<form class="login" id="lf"><h1>Innotek Floor</h1>' + (must ? '<p>Welcome. Choose your own 6-digit PIN. Nobody else can see it.</p><label>New PIN<input id="p1" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></label><label>Same PIN again<input id="p2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></label>' : '<label>Name<input id="u" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username"></label><label>PIN<input id="p1" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"></label>') + '<p class="r" id="le" role="alert">' + E(loginErr) + '</p><button class="go" id="lb">' + (must ? 'Save my PIN' : 'Sign in') + '</button></form>';
+}
+function signOut(msg, keep) { var q = Q; tok = ''; SV = null; me = null; must = 0; L = null; F = {}; draft = {}; closeAll(); clearTimeout(timer); if (!keep) { Q = []; bad = []; store.wipe(); } else { Q = q; store.set(); } loginErr = msg || ''; tab = 'floor'; net(); draw(); }
+function draw(soft) {
+  var inn = tok && !must; document.querySelector('header').hidden = document.querySelector('nav').hidden = !inn;
+  if (!inn) { $('app').innerHTML = signIn(); $('wm').style.backgroundImage = ''; return; }
+  if (!SV) { $('app').innerHTML = '<p class="m" style="padding-top:20vh;text-align:center">Opening the floor…</p>'; return; }
+  var wait = L.ev.filter(function (e) { var z = !e.x && CORE.pendc(e); return z && CORE.canDecide(z, me); }).length;
+  if (!DEMO) $('who').innerHTML = '<button data-me>' + E(me.n.split(' ')[0]) + '</button>';
+  $('nav').innerHTML = [['floor', 'Floor'], ['moves', 'Moves' + (wait ? ' (' + wait + ')' : '')]].concat(me.own ? [['own', 'People']] : []).map(function (n) { return '<button data-t="' + n[0] + '" ' + (tab === n[0] ? 'aria-current="page"' : '') + '>' + n[1] + '</button>'; }).join('');
+  if (tab === 'own' && !me.own) tab = 'floor';
+  $('app').innerHTML = { floor: floor, moves: moves, own: owners }[tab]();
+  if (stk.length && !(soft && /INPUT|SELECT/.test((document.activeElement || {}).tagName))) sheet();
+  var t = encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="330" height="210"><text x="10" y="150" transform="rotate(-24 165 105)" font-family="sans-serif" font-size="15" fill="#808080">' + E(me.n) + ' · ' + CORE.dt(Date.now()) + '</text></svg>');
+  $('wm').style.backgroundImage = 'url("data:image/svg+xml,' + t + '")';
+}
+
+// ---- sheets. stk is the trail of open screens; Back always goes one step back.
+var top = function () { return stk[stk.length - 1]; };
+function go(v) { if (!stk.length) { try { history.pushState({ s: 1 }, ''); } catch (e) {} } stk.push(v); sheet(); if (!$('dlg').open) $('dlg').showModal(); var b = $('dlg').querySelector('.db'); if (b) b.scrollTop = 0; }
+function keep() { var d = top(); if (d && d.key) draft[d.key] = d; }
+function back(fromPhone) { keep(); stk.pop(); if (!stk.length) { closeAll(fromPhone); return; } if (fromPhone) try { history.pushState({ s: 1 }, ''); } catch (e) {} sheet(); }
+var skip = 0;
+function closeAll(fromPhone) { var was = $('dlg').open; stk = []; if (was) $('dlg').close(); if (was && !fromPhone) try { if (history.state && history.state.s) { skip = 1; history.back(); setTimeout(function () { skip = 0; }, 400); } } catch (e) {} }
+addEventListener('popstate', function () { if (skip) { skip = 0; return; } if (stk.length) back(1); });
+$('dlg').addEventListener('cancel', function (e) { e.preventDefault(); if (stk.length) back(); });
+
+var seg = function (k, o, v) { return '<div class="seg">' + o.map(function (x) { return '<button data-set="' + k + '" data-v="' + E(x[0]) + '" aria-pressed="' + (String(v) === String(x[0])) + '">' + E(x[1]) + '</button>'; }).join('') + '</div>'; };
+var qty = function (k, u, v) { return u === 'level' ? '<div class="seg l">' + [[25, '¼'], [50, '½'], [75, '¾'], [100, 'Full']].map(function (x) { return '<button data-set="' + k + '" data-v="' + x[0] + '" aria-label="' + am(x[0], 'level') + '" aria-pressed="' + (+v === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' : '<div class="st"><button data-st="' + k + '" data-v="-1" aria-label="One less">−</button><input id="i_' + k + '" inputmode="numeric" value="' + E(v || '') + '" aria-label="How many"><button data-st="' + k + '" data-v="1" aria-label="One more">+</button></div>'; };
+var uname = { level: 'How full?', loft: 'How many loft tanks?', bags: 'How many bags?' };
+var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+function dtl(t) { var d = new Date(t); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+function whenBox(d) { return '<div class="q"><h3>When?</h3>' + (d.at ? '<input id="i_at" type="datetime-local" aria-label="Date and time" value="' + d.at + '" max="' + dtl(Date.now()) + '" min="' + dtl(Date.now() - 4 * CORE.DAY) + '">' : '<span>Now, ' + CORE.dayName(CORE.dayOf(Date.now())) + ' ' + CORE.tm(Date.now()) + '</span><br><button class="link" data-early>It happened earlier</button>') + '</div>'; }
+function when(d) { if (!d.at) return Date.now(); var m = d.at.match(/\d+/g); return m && m.length >= 5 ? Math.min(Date.now(), new Date(+m[0], m[1] - 1, +m[2], +m[3], +m[4]).getTime()) : Date.now(); }
+var lotOf = function (p, m) { return (F[p] || []).filter(function (l) { return l.m === m; })[0]; };
+function unitFor(p, l, to) { var u = P[to][2]; return P[p][2] !== 'level' && l && l.u && l.u !== 'level' && (u === 'level' || to === 'DRY') ? l.u : u; }
+function shell(t, s, body, foot) { return '<div class="d"><div class="dh"><button data-back>' + (stk.length > 1 ? '‹ Back' : '‹ Floor') + '</button><div><h2 id="dt">' + E(t) + '</h2>' + (s ? '<span class="m">' + E(s) + '</span>' : '') + '</div>' + (stk.length > 1 ? '<button data-close aria-label="Close">✕</button>' : '<span></span>') + '</div><div class="db">' + body + '</div>' + (foot ? '<div class="df">' + foot + '</div>' : '') + '</div>'; }
+var V = {
+  place: function (d) {
+    var p = d.p, a = F[p] || [];
+    return shell(P[p][0], a.length ? '' : F[p] === null ? 'Nobody has reported what is inside' : 'Empty', '<div style="max-width:230px">' + pic(p) + '</div>' + a.map(function (l) {
+      return '<div class="q"><h3>' + E(l.m) + tag(l) + '</h3><span>' + amt(l) + '</span><br><span class="m">Here since ' + CORE.dt(l.since) + ', ' + CORE.tm(l.since) + (l.note ? '. ' + E(l.note) : '') + '</span>' + guide(p, l) + (me.m && P[p][3].length ? '<button class="go" style="margin-top:12px" data-mv="' + E(l.m) + '">Move ' + E(l.m) + '</button>' : '') + '</div>';
+    }).join('') + (me.m ? '<div style="display:grid;gap:2px">' + (p === 'MX' ? me.q ? a.length ? '<button class="link" data-new>Start a new batch here</button>' : '<button class="go" data-new>Start a new batch</button>' : '<span class="m">New batches are started by ' + E(SV.apr.join(' or ')) + '.</span>' : '') + (a.length ? '<button class="link" data-put="0">Something else is in here too</button><button class="link" data-put="1">This is wrong, correct it</button>' : '<button class="' + (p === 'MX' ? 'link' : 'go') + '" data-put="1">Record what is inside</button>') + '</div>' : ''));
+  },
+  move: function (d) {
+    var x = P[d.p], l = lotOf(d.p, d.m), bk = CORE.backTo(d.p), more = Object.keys(P).filter(function (k) { return k !== d.p && k !== 'ETP' && x[3].indexOf(k) < 0 && bk.indexOf(k) < 0; }), b1 = bk.filter(function (k) { return /^(CB|MX)/.test(k); }).sort(), b2 = bk.filter(function (k) { return b1.indexOf(k) < 0; }), ks = d.re ? (b1.length && !d.more ? b1 : b1.concat(b2)) : x[3].concat(d.more ? more : []), lu = (l && l.u) || x[2], ok = d.to && +d.a > 0 && (!d.some || +d.left > 0);
+    return shell('Move ' + d.m, 'From ' + x[0], '<div class="q"><h3>' + (d.re ? 'Send back to where?' : 'Where to?') + '</h3>' + seg('to', ks.map(function (k) { return [k, P[k][0]]; }), d.to) + (!d.more && (d.re ? b1.length && b2.length : more.length) ? '<button class="link" data-more>Another place</button>' : '') + (bk.length ? '<div><button class="link" data-re>' + (d.re ? 'Not a reprocess' : 'Send back for reprocess') + '</button></div>' : '') + '</div>' + (d.to ? '<div class="q"><h3>' + (d.u === 'level' ? 'How full is ' + P[d.to][0] + ' with it?' : uname[d.u]) + '</h3>' + qty('a', d.u, d.a) + '</div>' + (+d.a > 0 ? '<div class="q">' + (d.some ? '<h3>How much is left in ' + x[0] + '?</h3>' + qty('left', lu, d.left) + '<button class="link" data-some>Nothing is left</button>' : '<span>Nothing is left in ' + x[0] + '</span><br><button class="link" data-some>Some is left</button>') + '</div>' + whenBox(d) : '') : ''), '<button class="go" data-save="move" ' + (ok ? '' : 'disabled') + '>Save</button>');
+  },
+  put: function (d) {
+    var ks = []; CORE.lots(F).forEach(function (l) { if (ks.indexOf(l.m) < 0) ks.push(l.m); }); var ok = d.empty || (d.m || '').trim() && +d.a > 0, u = d.u;
+    return shell(P[d.p][0], d.only && (F[d.p] || []).length ? 'What is really inside?' : 'What is inside?', (d.only ? '<div class="seg"><button data-set="empty" data-v="" aria-pressed="' + !d.empty + '">Material</button><button data-set="empty" data-v="1" aria-pressed="' + !!d.empty + '">It is empty</button></div>' : '') + (d.empty ? '' : '<div class="q"><h3><label for="i_m">Batch number or name</label></h3><input id="i_m" list="ml" value="' + E(d.m || '') + '" autocomplete="off" placeholder="For example 312"><datalist id="ml">' + ks.map(function (m) { return '<option value="' + E(m) + '">'; }).join('') + '</datalist></div><div class="q"><h3>' + uname[u] + '</h3>' + qty('a', u, d.a) + '</div><button data-rp aria-pressed="' + !!d.rp + '" style="text-align:left">' + (d.rp ? '✓' : '○') + ' This is a reprocess</button>') + whenBox(d), '<button class="go" id="sv" data-save="put" ' + (ok ? '' : 'disabled') + '>Save</button>');
+  },
+  nb: function (d) { return shell('New batch', P[d.p][0], '<div class="q"><h3><label for="i_m">Batch number</label></h3><input id="i_m" inputmode="numeric" value="' + E(d.m) + '" style="max-width:200px"></div><div class="q"><h3>How many bags of NFG?</h3>' + qty('a', 'bags', d.a) + '</div>' + whenBox(d), '<button class="go" id="sv" data-save="nb" ' + (d.m && +d.a > 0 ? '' : 'disabled') + '>Start batch</button>'); },
+  edit: function (d) {
+    var e = L.ev.filter(function (z) { return z.id === d.id; })[0], n = CORE.MAXCH - (e.ch || []).length; if (e.k === 'data') return formEdit(d, e);
+    return shell('Correct this', line(e).h + ': ' + line(e).s, (e.k === 'move' ? '<div class="q"><h3><label for="i_to">Went to</label></h3><select id="i_to">' + Object.keys(P).filter(function (k) { return k !== e.p && k !== 'ETP'; }).map(function (k) { return '<option value="' + k + '" ' + (k === d.to ? 'selected' : '') + '>' + P[k][0] + '</option>'; }).join('') + '</select></div>' : '') + (e.a != null && (!e.nb || me.q) ? '<div class="q"><h3>' + uname[e.u] + '</h3>' + qty('a', e.u, d.a) + '</div>' : '') + why(d) + '<span class="m">' + plural(n, 'correction', 'corrections') + ' left on this entry. ' + E(SV.apr.join(' or ')) + ' must approve it. Until then the old value stays.</span><button class="link r" data-save="cancel">Cancel this entry completely</button>', '<button class="go" data-save="edit">Send for approval</button>');
+  },
+  me: function () { return shell(me.n, 'Signed in', '<button data-out>Sign out on this phone</button>' + (Q.length ? '<span class="r">' + plural(Q.length, 'entry has', 'entries have') + ' not been sent yet. Signing out now would lose them.</span>' : '')); },
+  form: function (d) { var f = def(d.p, d.n); return shell(d.n + (f.rep ? ' ' + d.no : ''), d.m + ', ' + P[d.p][0], fields(f, d), (f.mv ? '<button data-last aria-pressed="' + !!d.last + '">' + (d.last ? '✓ ' : '') + 'This was the last one</button>' : '') + '<button class="go" id="sv" data-save="form" ' + (filled(d) ? '' : 'disabled') + '>Save</button>'); }
+};
+var why = function (d) { return '<div class="q"><h3><label for="i_w">Reason</label></h3><input id="i_w" value="' + E(d.w || '') + '" placeholder="For example: counted again"><span class="r" id="need" hidden>Please write the reason.</span></div>'; };
+// ---- data forms. Nothing is known here about what they ask: the definitions come from the server, only for people they are switched on for.
+var def = function (p, n) { return CORE.fdef({ p: p, n: n }); }, filled = function (d) { return Object.keys(CORE.clean(d.v)).length > 0; };
+var canF = function (f) { return CORE.isQ(f[0]) ? me.q : me.c; };
+function guide(p, l) {
+  if (!SV.forms) return ''; var g = CORE.guide(L.ev, p, l), nx = CORE.nextOf(g), whoT = { q: SV.apr.join(' or '), c: 'Anyone', m: 'Anyone' };
+  return g.length ? '<div style="margin-top:12px">' + g.map(function (x) { var can = x.who === 'q' ? me.q : x.who === 'c' ? me.c : me.m, last = x.es[x.es.length - 1]; return '<button class="gl ' + (x === nx ? 'nx' : '') + '" data-g="' + x.k + '" data-n="' + E(x.n) + '" data-m="' + E(l.m) + '" ' + (can && (!x.ok || x.rep) ? '' : 'disabled') + '><i>' + (x.ok ? '✓' : x === nx ? '→' : '○') + '</i><b>' + E(x.n) + (x.times > 1 ? ' × ' + x.times : '') + '</b><span class="m">' + E(last ? (last.k === 'data' ? CORE.vals(last, CORE.eff(last).v) + ', ' : '') + last.by + ', ' + CORE.tm(last.t) : whoT[x.who] + '. ' + x.when) + '</span></button>'; }).join('') + '</div>' : '';
+}
+function one(f, v) { var k = f[0]; if (f[2] === CORE.CK) return '<button data-fc="' + k + '" aria-pressed="' + !!v + '" style="text-align:left">' + (v ? '✓ ' : '○ ') + E(f[1]) + '</button>'; if (Array.isArray(f[2])) return '<div class="q"><h3>' + E(f[1]) + '</h3><div class="seg">' + f[2].map(function (o) { return '<button data-fs="' + k + '" data-v="' + E(o) + '" aria-pressed="' + (v === o) + '">' + E(o) + '</button>'; }).join('') + '</div></div>'; return '<div class="q"><h3><label for="f_' + k + '">' + E(f[1]) + (f[3] ? ' (' + E(f[3]) + ')' : '') + '</label></h3><input id="f_' + k + '" ' + (f[2] === CORE.TI ? 'type="time"' : 'inputmode="decimal"') + ' value="' + E(v == null ? '' : v) + '">' + (f[2] === CORE.TI ? '<button class="link" data-now="' + k + '">Now</button>' : '') + '</div>'; }
+function fields(f, d) { var late = (f.lab || []).concat(f.opt || []), a = f.f.filter(canF), m = function (x) { return one(x, d.v[x[0]]); }, A = a.filter(function (x) { return late.indexOf(x[0]) < 0; }), B = a.filter(function (x) { return late.indexOf(x[0]) >= 0; }); if (!A.length) return B.map(m).join(''); return A.map(m).join('') + (B.length ? '<details ' + (d.open ? 'open' : '') + '><summary class="link">' + 'Add readings now, or later</summary><div style="display:grid;gap:20px;margin-top:10px">' + B.map(m).join('') + '</div></details>' : ''); }
+function formEdit(d, e) { var f = def(e.p, e.n); return shell(e.by === me.n ? 'Correct this' : 'Add readings', e.m + ': ' + e.n + ' ' + (e.no || ''), f.f.filter(canF).filter(function (x) { return e.by === me.n || !CORE.has(e.v, x[0]); }).map(function (x) { return one(x, d.v[x[0]]); }).join('') + (e.by === me.n ? why(d) : ''), '<button class="go" data-save="edit">Save</button>'); }
+function sheet() { var d = top(); if (!d) return; var b = $('dlg').querySelector('.db'), y = b ? b.scrollTop : 0; $('dlg').innerHTML = V[d.v0](d); b = $('dlg').querySelector('.db'); if (b) b.scrollTop = y; }
+function begin(key, d) { d.key = key; return draft[key] || d; }
+function name(m) { m = String(m || '').trim(); return /^\d{2,4}$/.test(m) ? 'Batch ' + m : m.replace(/^batch\s*(no\.?)?\s*(\d+)$/i, 'Batch $2'); }
+
+function save(kind) {
+  var d = top(), e = { id: nid(), t: when(d) }, a, lab;
+  if (kind === 'edit' || kind === 'cancel') {
+    var o = L.ev.filter(function (z) { return z.id === d.id; })[0]; a = { a: 'edit', id: d.id, why: (d.w || '').trim() };
+    if (kind === 'cancel') a.x = 1; else { if (o.k === 'data') a.v = d.v; else { if (+d.a !== +o.a) a.val = +d.a; if (d.to !== o.to) a.to = d.to; if (a.val == null && !a.to) return back(); } }
+    if (!a.why && !(o.k === 'data' && o.by !== me.n)) { $('need').hidden = false; $('i_w').focus(); return; }
+    stk.pop(); if (!stk.length) closeAll(); act(a, 'Correction of ' + line(o).h); return;
+  }
+  e.p = d.p;
+  if (kind === 'move') { e.k = 'move'; e.m = d.m; e.to = d.to; e.a = +d.a; e.u = d.u; if (d.re) e.rp = 1; if (d.some) { e.left = +d.left; e.lu = (lotOf(d.p, d.m) || {}).u || P[d.p][2]; } lab = d.m + ' to ' + P[d.to][0]; }
+  else if (kind === 'put') { e.k = 'put'; if (d.only) e.only = 1; if (!d.empty) { e.m = name(d.m); e.a = +d.a; e.u = d.u; if (d.rp) e.rp = 1; } lab = P[d.p][0]; }
+  else if (kind === 'nb') { e.k = 'put'; e.m = 'Batch ' + d.m; e.a = +d.a; e.u = 'bags'; e.nb = {}; lab = e.m; }
+  else { e.k = 'data'; e.m = d.m; e.n = d.n; e.v = CORE.clean(d.v); if (d.last) e.last = 1; lab = d.n; }
+  delete draft[d.key]; if (kind === 'form') { stk.pop(); } else closeAll(); act({ a: 'add', e: e }, lab);
+}
+document.addEventListener('click', function (ev) {
+  var b = ev.target.closest('button'); if (!b || b.disabled) return; var s = b.dataset, d = top(), l;
+  if (s.t) { tab = s.t; draw(); scrollTo(0, 0); }
+  else if (s.p) go({ v0: 'place', p: s.p });
+  else if ('back' in s) back();
+  else if ('close' in s) { keep(); closeAll(); }
+  else if (s.mv) { l = lotOf(d.p, s.mv); go(begin('m' + d.p + s.mv + (l ? l.since : ''), { v0: 'move', p: d.p, m: s.mv, to: P[d.p][3].length === 1 ? P[d.p][3][0] : '', u: P[d.p][3].length === 1 ? unitFor(d.p, l, P[d.p][3][0]) : '', a: '', left: '' })); }
+  else if ('new' in s) { var mx = 0; CORE.lots(F).forEach(function (x) { (x.m.match(/\b\d{3,4}\b/g) || []).forEach(function (n) { if (/^Batch /.test(x.m)) mx = Math.max(mx, +n); }); }); go(begin('n' + mx, { v0: 'nb', p: d.p, m: mx ? String(mx + 1) : '', a: '' })); }
+  else if (s.put) go(begin('p' + d.p + s.put, { v0: 'put', p: d.p, only: +s.put, m: '', u: P[d.p][2], a: '' }));
+  else if (s.ed) { l = L.ev.filter(function (z) { return z.id === s.ed; })[0]; go({ v0: 'edit', id: l.id, p: l.p, to: l.to, a: l.a, v: CORE.clone(l.v || {}) }); }
+  else if ('more' in s) { d.more = 1; sheet(); }
+  else if ('re' in s) { d.re = !d.re; d.more = 0; d.to = ''; d.a = ''; sheet(); }
+  else if ('rp' in s) { d.rp = !d.rp; sheet(); }
+  else if ('some' in s) { d.some = !d.some; l = lotOf(d.p, d.m); d.left = d.some && l && l.a != null && l.u === d.u && l.a > +d.a ? l.a - d.a : ''; sheet(); }
+  else if ('early' in s) { d.at = dtl(Date.now()); sheet(); $('i_at').focus(); }
+  else if (s.set) { if (s.set === 'to' && d.to !== s.v) { l = lotOf(d.p, d.m); d.u = unitFor(d.p, l, s.v); d.a = ''; } d[s.set] = s.v; sheet(); }
+  else if (s.st) { d[s.st] = Math.max(0, (+d[s.st] || 0) + +s.v) || ''; sheet(); }
+  else if (s.save) save(s.save);
+  else if (s.dec) act({ a: 'dec', id: s.dec, ok: +s.v }, 'Approval');
+  else if ('ap' in s) act({ a: 'ap', d: day }, 'Approval of ' + CORE.dayName(day));
+  else if (s.day) { day = CORE.dayOf(CORE.dayStart(day) + CORE.DAY * 1.5 * (+s.day > 0 ? 1 : 0) - (+s.day < 0 ? CORE.DAY / 2 : 0)); draw(); }
+  else if (s.copy) copy(CORE.master(L, day, null, Date.now(), true), b);
+  else if (s.dis) { bad.splice(+s.dis, 1); store.set(); draw(); }
+  else if ('me' in s) go({ v0: 'me' });
+  else if ('out' in s) { if (Q.length && !s.sure) { b.dataset.sure = 1; b.textContent = 'Tap again to sign out and lose them'; } else signOut(); }
+  else if (s.own) { if (!s.sure && s.own !== 'q') { b.dataset.sure = 1; b.textContent = 'Tap again to confirm'; return; } b.disabled = true; call({ do: 'owner', what: s.own, u: s.u }).then(function (j) { if (j.err) say(j.err); return sync(1); }).catch(function () { say('No signal. Nothing was changed.'); draw(); }); }
+  else if (s.g) { if (s.g === 's') act({ a: 'add', e: { id: nid(), t: Date.now(), k: 'step', p: d.p, m: s.m, s: s.n } }, s.n); else go(begin('f' + d.p + s.m + s.n, { v0: 'form', p: d.p, m: s.m, n: s.n, v: {}, no: L.ev.filter(function (e) { return !e.x && e.k === 'data' && e.p === d.p && e.m === s.m && e.n === s.n; }).length + 1 })); }
+  else if (s.fc) { d.v[s.fc] = !d.v[s.fc]; sheet(); }
+  else if (s.fs) { d.v[s.fs] = s.v; sheet(); }
+  else if (s.now) { var n = new Date(); d.v[s.now] = pad(n.getHours()) + ':' + pad(n.getMinutes()); sheet(); }
+  else if ('last' in s) { d.last = !d.last; sheet(); }
+});
+function copy(t, b) { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { b.textContent = 'Copied'; }, function () { var x = document.createElement('textarea'); x.value = t; document.body.appendChild(x); x.select(); try { document.execCommand('copy'); b.textContent = 'Copied'; } catch (e) {} x.remove(); }); }
+document.addEventListener('input', function (ev) {
+  var i = ev.target.id, d = top(), v = ev.target.value; if (!d) return;
+  if (i === 'i_a' || i === 'i_left') { var k = i.slice(2); d[k] = v.replace(/\D/g, ''); var had = $('dlg').querySelector('.df .go').disabled, okNow = +d[k] > 0; if (d.v0 === 'move' && k === 'a') { sheet(); var x = $(i); x.focus(); x.setSelectionRange(9, 9); } else { ev.target.value = d[k]; ready(d); } }
+  else if (i === 'i_m') { d.m = d.v0 === 'nb' ? v.replace(/\D/g, '') : v; if (d.m !== v) ev.target.value = d.m; ready(d); }
+  else if (i === 'i_at') d.at = v; else if (i === 'i_w') { d.w = v; $('need').hidden = true; } else if (i === 'i_to') d.to = v;
+  else if (i.slice(0, 2) === 'f_') { if (ev.target.type !== 'time') { var c = v.replace(/[^\d.]/g, ''); if (c !== v) ev.target.value = c; v = c; } d.v[i.slice(2)] = v; if ($('sv')) $('sv').disabled = !filled(d); }
+});
+function ready(d) { var b = $('dlg').querySelector('.df .go'); if (!b) return; if (d.v0 === 'put' || d.v0 === 'nb') b.disabled = !((d.m || '').trim() && +d.a > 0); else if (d.v0 === 'move') b.disabled = !(d.to && +d.a > 0 && (!d.some || +d.left > 0)); }
+document.addEventListener('submit', function (ev) {
+  ev.preventDefault(); var b = $('lb'), a = $('p1').value.trim(), bye = function (t) { loginErr = t; $('le').textContent = t; b.disabled = false; b.textContent = must ? 'Save my PIN' : 'Sign in'; }, req;
+  if (must) { if (a !== $('p2').value.trim()) return bye('The two PINs are not the same.'); req = { do: 'setpin', pin: a }; } else { var u = $('u').value.trim(); if (!u || !a) return bye('Please write your name and PIN.'); req = { do: 'login', u: u, pin: a }; }
+  b.disabled = true; b.textContent = 'One moment…';
+  call(req).then(function (j) { if (j.err) return bye(j.err); tok = j.tok; must = j.must || 0; loginErr = ''; store.set(); draw(); if (!must) sync(1); }).catch(function () { bye('No connection. Please try again.'); });
+});
+addEventListener('online', function () { sync(); }); document.addEventListener('visibilitychange', function () { if (!document.hidden) { var t = CORE.dayOf(Date.now()); if (draw.d && draw.d !== t && day === draw.d) day = t; draw.d = t; sync(); } }); draw.d = day;
+var o = store.get(); tok = o.tok || ''; SV = o.SV || null; Q = o.Q || []; bad = o.bad || []; must = o.must || 0;
+if (DEMO) { window.demoUI({ as: function (t) { closeAll(); tok = t; SV = null; Q = []; must = 0; draft = {}; return sync(1); }, sync: sync }); }
+else { if (tok && SV) calc(); draw(); if (tok) sync(1); if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {}); }
+})();
+</script></body></html>
