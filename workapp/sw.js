@@ -1,5 +1,5 @@
 // Network first, so a new version shows at once. Without signal, or when it is very slow, the saved copy opens.
-const V = 'workapp-5', FILES = ['./', 'manifest.json', 'icon.png'];
+const V = 'workapp-6', FILES = ['./', 'manifest.json', 'icon.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('workapp-') && x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

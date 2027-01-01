@@ -203,13 +203,13 @@ var CORE = (function () {
     evs.filter(function (e) { return !e.x && e.k !== 'prob' && e.k !== 'note' && (!until || e.t < until); }).sort(function (a, b) { return a.t - b.t || (a.id < b.id ? -1 : 1); }).forEach(function (e0) {
       var e = eff(e0); if (e.skip) return;
       var N = function (a, u) { return { m: e.m, since: e.t, a: a == null ? null : a, u: u || null, steps: {}, note: '', es: [e.id], nq: e.nb ? 1 : 0, hq: e.nq ? 1 : 0, rp: e.rp ? 1 : 0 }; };
-      if (e.k === 'put') { if (!e.m || e.only) { (F[e.p] || []).forEach(function (x) { if (x.m !== e.m) out(e.p, x, e.t, ''); }); F[e.p] = []; } if (!e.m) return; add(F, e.p, N(e.a, e.u), 0); return; }
+      if (e.k === 'put') { var was = (F[e.p] || []).filter(function (x) { return x.m === e.m; })[0]; if (!e.m || e.only) { (F[e.p] || []).forEach(function (x) { if (x.m !== e.m) out(e.p, x, e.t, ''); }); F[e.p] = []; } if (!e.m) return; var np = N(e.a, e.u); if (was && was.fl) np.fl = was.fl; add(F, e.p, np, 0); return; }
       var l = (F[e.p] || []).filter(function (x) { return x.m === e.m; })[0];
       if (!l) { bad[e.id] = 1; if (e.k === 'move') add(F, e.to, N(e.a, e.u), e.mix); return; }
-      if (e.k === 'data') { if (e.mv) { if (l.u !== 'loft') { l.u = 'loft'; l.a = 0; } l.a = (l.a || 0) + 1; } return; }
+      if (e.k === 'data') { if (e.mv) { /* filled tanks are part of what was moved in, never added on top */ if (l.u !== 'loft') { l.u = 'loft'; l.a = 0; } l.fl = (l.fl || 0) + 1; l.a = Math.max(l.a || 0, l.fl); } return; }
       if (e.k === 'step') { l.steps[e.s] = (l.steps[e.s] || 0) + 1; return; }
       if (e.k === 'move') {
-        if (e.some || e.left != null) { l.a = e.left == null ? null : e.left; l.u = e.lu || l.u; l.es = [e.id]; } else { out(e.p, l, e.t, e.to); F[e.p] = F[e.p].filter(function (x) { return x !== l; }); }
+        if (e.some || e.left != null) { l.a = e.left == null ? null : e.left; l.u = e.lu || l.u; l.es = [e.id]; if (l.fl) l.fl = Math.max(0, l.fl - (e.u === 'loft' ? e.a || 0 : 0)); } else { out(e.p, l, e.t, e.to); F[e.p] = F[e.p].filter(function (x) { return x !== l; }); }
         var nl = N(e.a, e.u); if (l.rp) nl.rp = 1; add(F, e.to, nl, e.mix);
       }
     });
