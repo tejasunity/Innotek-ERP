@@ -63,6 +63,11 @@ dialog::backdrop{background:#0009}
 .hx{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 4px}.hx button{border:0;background:none;padding:0;display:grid;justify-items:center;gap:2px;font-size:15px;font-weight:600;min-height:0}.hx svg{width:100%;max-width:92px;display:block;overflow:visible}.hx .h{fill:var(--card);stroke:var(--line);stroke-width:5;stroke-linejoin:round}.hx .wet .h{stroke:var(--wet)}.hx .dry .h{stroke:var(--dry)}.hx .mt{color:var(--dim)}.hx text{fill:var(--ink);font:700 34px var(--f);text-anchor:middle}.hx .mt text{fill:var(--dim);font-weight:400}.hx .ln{stroke:var(--line);stroke-width:5}.hx .late{fill:var(--red)}
 @media(min-width:700px){.hx{grid-template-columns:repeat(8,1fr)}}
 .todo{display:grid;gap:8px}.todo button{display:flex;gap:12px;justify-content:space-between;align-items:center;text-align:left;width:100%;min-height:56px}.todo button span:last-child{color:var(--act);font-weight:600;flex:none}
+.ivt{display:flex;gap:8px;overflow-x:auto;margin-inline:-16px;padding:2px 16px 8px;scrollbar-width:none}.ivt button{flex:none;min-height:44px;padding:7px 14px}.ivt [aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
+.ivf{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}@media(min-width:700px){.ivf{grid-template-columns:repeat(4,1fr)}}
+.iv{grid-template-columns:1fr auto;gap:12px;width:100%;text-align:left;align-items:start}button.iv{border-width:1px 0 0;border-radius:0;background:none;padding-inline:0}.iv .rt{display:grid;justify-items:end;gap:5px;text-align:right}.iv .rs{font-size:15px}.g{color:var(--wet)}
+.pl{display:inline-block;font-size:13px;font-weight:600;line-height:1.3;border:1px solid var(--line);border-radius:99px;padding:2px 9px;color:var(--dim);white-space:nowrap}.pl.ok{color:var(--wet);border-color:currentColor}.pl.no{color:var(--red);border-color:currentColor}.pl.wa{color:var(--dry);border-color:currentColor}.pl.in{color:var(--act);border-color:currentColor}
+.kv{display:flex;justify-content:space-between;gap:14px;border-top:1px solid var(--line);padding-block:8px}.kv>:last-child{text-align:right;flex:none;max-width:60%}
 #toast{position:fixed;inset:auto 16px calc(88px + env(safe-area-inset-bottom));margin:auto;max-width:420px;background:var(--ink);color:var(--bg);border-radius:10px;padding:13px 16px;z-index:9;font-weight:600}
 #wm{position:fixed;inset:0;pointer-events:none;z-index:2147483000;opacity:.055}
 </style></head><body>
@@ -441,8 +446,8 @@ var CORE = (function () {
 'use strict';
 var API = 'https://script.google.com/macros/s/AKfycbz3qfcu8lg_j-wAvAG94yNiVGh_XvNNSQDT_VZovvQ1A6DO9kUHHI_DQFWD0QPoCERL/exec', DEMO = typeof demoApi === 'function', KEY = 'innotek-floor-1';
 var $ = function (i) { return document.getElementById(i); }, E = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt() + ';'; }); };
-var P = CORE.P, am = CORE.am, me = null, SV = null, L = null, F = {}, Q = [], bad = [], tok = '', tab = 'home', day = CORE.dayOf(Date.now()), stk = [], busy = 0, off = 0, timer = 0, must = 0, draft = {}, loginErr = '';
-var store = { get: function () { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }, set: function () { try { localStorage.setItem(KEY, JSON.stringify({ tok: tok, SV: SV, Q: Q, bad: bad, must: must })); } catch (e) {} }, wipe: function () { try { localStorage.removeItem(KEY); } catch (e) {} } };
+var P = CORE.P, am = CORE.am, me = null, SV = null, L = null, F = {}, Q = [], bad = [], tok = '', tab = 'home', day = CORE.dayOf(Date.now()), stk = [], busy = 0, off = 0, timer = 0, must = 0, draft = {}, loginErr = '', INV = null, HIS = null, iv = { s: 'ov' }, ivb = 0;
+var store = { get: function () { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }, set: function () { try { localStorage.setItem(KEY, JSON.stringify({ tok: tok, SV: SV, Q: Q, bad: bad, must: must, INV: INV })); } catch (e) {} }, wipe: function () { try { localStorage.removeItem(KEY); } catch (e) {} } };
 var nid = function () { return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 9); };
 var plural = function (n, a, b) { return n + ' ' + (n === 1 ? a : b); };
 
@@ -464,7 +469,7 @@ function sync(force) {
     if (j.err) throw new Error(j.err);
     off = 0; if (j.same) return;
     var done = {}; (j.res || []).forEach(function (r) { done[r.k] = 1; if (r.err) bad.push({ t: Date.now(), e: r.err, a: (sent.filter(function (a) { return a.k === r.k; })[0] || {}).label || '' }); });
-    Q = Q.filter(function (a) { return !done[a.k]; }); delete j.res; SV = j; me = j.me; store.set(); calc(); draw(1);
+    Q = Q.filter(function (a) { return !done[a.k]; }); delete j.res; SV = j; me = j.me; if (!me.i) { INV = HIS = null; if (tab === 'inv') tab = 'home'; } store.set(); calc(); draw(1);
   }).catch(function () { if (was === tok) off = 1; }).then(function () { var again = busy === 2; busy = 0; net(); if (tok && !must) timer = setTimeout(sync, again ? 50 : Q.length ? 15000 : 45000); });
 }
 function act(a, label) { a.k = nid(); a.label = label; Q.push(a); store.set(); calc(); draw(1); say(navigator.onLine === false ? 'Kept on this phone. It goes when there is signal.' : 'Saved'); sync(); }
@@ -528,6 +533,7 @@ function home() {
     }).join('') + '</div></section>' +
     '<section><h3>Needs attention</h3>' + (todo.length ? '<div class="todo">' + todo.join('') + '</div>' : '<span class="m">Nothing is waiting.</span>') + '</section>' +
     '<section><h3>' + (me.all ? 'Recorded today: ' : 'Your entries today: ') + ev.length + '</h3>' + ev.slice(0, 3).map(function (e) { var x = line(e); return '<div class="li ' + (e.x ? 'x' : '') + '"><b>' + E(x.h) + '</b><span>' + E(x.s) + '</span><span class="m">' + CORE.tm(e.t) + ', ' + E(e.by) + '</span></div>'; }).join('') + (ev.length > 3 ? '<button class="link" data-t="moves">See all</button>' : '') + '</section>' +
+    (me.i ? '<section><h3>WIP and finished stock</h3><div class="todo"><button data-t="inv"><span>' + (SV.inv ? SV.inv.n[0] + ' in WIP, ' + SV.inv.n[1] + ' in quarantine, ' + SV.inv.n[2] + ' finished' : 'From the ERP') + '</span><span>See</span></button></div></section>' : '') +
     (me.own ? '<section><h3>Team and ERP</h3><span>' + (seen.length ? 'Signed in today: ' + E(seen.join(', ')) : 'Nobody has signed in today') + '</span><br>' + erpLine() + '</section>' : '') + '</div>';
 }
 var erpLine = function () { var t = SV.erp && SV.erp.at; return '<span class="m">' + (t ? 'ERP last connected ' + CORE.dt(t) + ', ' + CORE.tm(t) : 'ERP not connected yet') + '</span>'; };
@@ -583,6 +589,58 @@ function team() {
     return '<section class="area"><h2>' + y[1] + '</h2><p class="m" style="margin-bottom:8px">' + y[2] + '</p>' + a.map(function (p) { return '<div class="li"><b>' + E(p.n) + '</b><span class="m">Sign-in name ' + E(p.u) + '. ' + (p.seen ? 'Last sign in ' + CORE.dt(p.seen) + ', ' + CORE.tm(p.seen) : 'Not signed in yet') + '</span></div>'; }).join('') + '</section>';
   }).join('') + '<div class="end"><h2>ERP</h2>' + erpLine() + '</div>';
 }
+// ---- Inventory > WIP/FG Summary of the ERP, to look at only. The ERP works everything out; nothing is judged here.
+var nf = function (v) { return v == null || v === '' ? '—' : typeof v === 'number' ? v.toLocaleString('en-IN', { maximumFractionDigits: 2 }) : E(v); }, kg = function (v) { return v == null ? '—' : nf(v) + ' kg'; };
+var DSP = { 'Not Dispatched': 'Not sent', 'Partially Dispatched': 'Partly sent', 'Fully Dispatched': 'Fully sent' }, VC = { Passed: 'ok', 'Needs Rework': 'no', Pending: 'wa', 'No Spec': '', 'Near Complete': 'wa', WIP: 'in', Started: 'in', 'Awaiting FG QC': 'wa', CRITICAL: 'no', LOW: 'wa', OK: 'ok', 'Partially Dispatched': 'wa', 'Fully Dispatched': 'ok' };
+var pill = function (t, k) { return t ? '<span class="pl ' + (VC[k || t] || '') + '">' + E(t) + '</span>' : ''; };
+var IVT = [['ov', 'Overview'], ['reg', 'Batch Register'], ['hist', 'Dispatch History'], ['rec', 'Recovered / ETP'], ['left', 'Leftover Stock']];
+function fetchInv(part) {
+  if (ivb) return; ivb = 1; var was = tok;
+  call({ do: 'inv', part: part }).then(function (j) { if (was !== tok) return; if (j.auth) return signOut('Please sign in again.', 1); if (j.err) throw 0; var x = { at: j.at || 1, d: j.d || null }; if (part === 'hist') HIS = x; else { INV = x; store.set(); } iv.e = 0; }).catch(function () { iv.e = 1; }).then(function () { ivb = 0; if (was === tok && tab === 'inv') draw(1); });
+}
+var rowsIn = function (s) { return s === 'hist' ? HIS && HIS.d || [] : INV && INV.d ? INV.d.reg : []; };
+var sumKg = function (a, k) { return a.reduce(function (s, r) { return s + (+r[k] || 0); }, 0); };
+function stock() {
+  var s = iv.s, X = s === 'hist' ? HIS : INV, at = SV.inv ? SV.inv.at : 0;
+  if (!iv.e && (!X || X.at < at)) fetchInv(s === 'hist' ? 'hist' : 'now');
+  var h = '<button class="link" data-t="home">‹ Home</button><h2 style="margin-top:4px">WIP / FG Summary</h2><p class="m" style="margin:4px 0 14px">Only to look at, same as in the ERP, Inventory. ' + (X && X.at > 1 ? 'Last change ' + CORE.dt(X.at) + ', ' + CORE.tm(X.at) + '. ' : '') + (SV.erp && SV.erp.at ? 'ERP last connected ' + CORE.dt(SV.erp.at) + ', ' + CORE.tm(SV.erp.at) + '.' : '') + '</p><div class="ivt" role="group" aria-label="Lists">' + IVT.map(function (t) { return '<button data-ivs="' + t[0] + '" aria-pressed="' + (s === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div>';
+  if (!X || !X.d) return h + '<p class="m" style="padding-block:24px">' + (iv.e ? 'No connection. <button class="link" data-ivr>Try again</button>' : X ? 'The ERP has not sent this yet.' : 'Opening…') + '</p>';
+  return h + (s === 'ov' ? overview(INV.d) : s === 'rec' ? flat(INV.d.rec, 'No recovered or ETP material recorded', function (r) { return [r.label + (r.batch_range ? ' (B.No ' + r.batch_range + ')' : ''), r.source_note, r.qty_kg, r.reference_only ? pill('Reference only') : '']; }) : s === 'left' ? flat(INV.d.left, 'No leftover stock available', function (r) { return [r.display_label, [r.product_code, r.source_lot_no && 'Lot ' + r.source_lot_no, r.origin, r.expansion_ml && 'Exp ' + r.expansion_ml + ' ml', r.notes].filter(Boolean).join(', '), r.remaining_kg, pill(r.status) + (r.qty_kg != null ? '<span class="m">of ' + kg(r.qty_kg) + '</span>' : '')]; }) : register(s));
+}
+function flat(a, none, f) { return a.length ? '<p class="m" style="margin-top:16px">' + plural(a.length, 'entry', 'entries') + '</p>' + a.map(function (r) { var x = f(r); return '<div class="li iv"><span><b>' + E(x[0] || '—') + '</b>' + (x[1] ? '<br><span class="m">' + E(x[1]) + '</span>' : '') + '</span><span class="rt"><b>' + kg(x[2]) + '</b>' + x[3] + '</span></div>'; }).join('') : '<p class="m" style="padding-block:24px">' + none + '</p>'; }
+function overview(d) {
+  var sec = function (k, t, sub, a, none, f) { var open = iv['o' + k] || a.length <= 6; return '<section class="area" style="margin-top:22px"><h2>' + t + ' <span class="m">' + a.length + '</span></h2><p class="m">' + sub + '</p>' + (a.length ? (open ? a : a.slice(0, 5)).map(f).join('') + (open ? '' : '<button class="link" data-ivo="' + k + '">Show all ' + a.length + '</button>') : '<p class="m" style="padding-block:10px">' + none + '</p>') + '</section>'; };
+  var li = function (n, t, s, rt) { return '<button class="li iv" data-ib="' + E(n) + '"><span><b>' + E(t) + '</b><br><span class="m">' + E(s) + '</span></span><span class="rt">' + rt + '</span></button>'; };
+  return sec('w', 'WIP', kg(Math.round(sumKg(d.wip, 'qty_kg'))) + ' tied up mid-process', d.wip, 'Nothing in process', function (r) { return li(r.batch_num, r.batch_num + (r.product ? ' · ' + r.product : ''), (r.ongoing_stage || r.current_stage || '—') + ' · ' + (r.pct_complete || 0) + '%', '<b>' + kg(r.qty_kg) + '</b>' + pill(r.auto_status)); }) +
+    sec('q', 'Quarantine', kg(Math.round(sumKg(d.q, 'qty_kg'))) + ' needing rework', d.q, 'Nothing quarantined', function (r) { return li(r.batch_num, r.batch_num + (r.product ? ' · ' + r.product : ''), r.why || '', '<b>' + kg(r.qty_kg) + '</b>'); }) +
+    sec('f', 'FG', kg(Math.round(sumKg(d.fg, 'stock'))) + ' ready to ship', d.fg, 'No finished-goods stock yet', function (r) { return '<div class="li iv"><span><b>' + E(r.code) + '</b><br><span class="m">' + E(r.description || '') + '</span>' + (r.from || []).map(function (b) { return '<br><button class="link" data-ib="' + E(b.batch_num) + '">' + E(b.batch_num || 'Unknown') + ', ' + kg(b.qty) + '</button>'; }).join('') + '</span><span class="rt"><b>' + nf(r.stock || 0) + ' ' + E(r.uom || 'Kg') + '</b>' + pill(r.stock_status || 'OK') + '</span></div>'; });
+}
+var RES = [['exp_post_cb', 'Exp post CB'], ['exp_post_cf', 'Exp post CF'], ['exp_at_efbd', 'Exp at EFBD'], ['exp_post_dry', 'Exp post dry'], ['ph', 'pH'], ['moisture', 'Moisture %'], ['carbon', 'Carbon %']], JUD = ['exp_post_dry', 'ph', 'moisture', 'carbon'];
+var resv = function (r, k) { var no = (r.out_of_spec || []).indexOf(k) >= 0; return '<span' + (no ? ' class="r"' : JUD.indexOf(k) >= 0 && !r.has_spec ? ' class="m"' : '') + '>' + nf(r[k]) + (no ? ' out of spec' : '') + '</span>'; };
+var qkg = function (r) { return '<b class="' + (r.qty_is_dry ? 'g' : 'r') + '">' + kg(r.display_qty) + '</b>'; };
+function regRows(s) {
+  var q = (iv.q || '').trim().toLowerCase();
+  return rowsIn(s).filter(function (r) { return (!iv.pr || r.product === iv.pr) && (!iv.rm || r.rm_source === iv.rm) && (!iv.ex || String(r.exp_post_dry) === iv.ex) && (!q || (/^\d+$/.test(q) ? r.num + ' ' + (r.product || '') : JSON.stringify(r)).toLowerCase().indexOf(q) >= 0); });
+}
+function register(s) {
+  var all = rowsIn(s), sel = function (k, f, t) { var o = all.map(function (r) { return r[f]; }).filter(function (v, i, a) { return v != null && a.indexOf(v) === i; }).sort(function (a, b) { return typeof a === 'number' ? a - b : a < b ? -1 : 1; }); return '<label class="m">' + t + '<select id="v_' + k + '"><option value="">All</option>' + o.map(function (v) { return '<option ' + (iv[k] === String(v) ? 'selected' : '') + '>' + E(v) + '</option>'; }).join('') + '</select></label>'; };
+  return '<div class="ivf"><label class="m">Search<input id="v_q" value="' + E(iv.q || '') + '" placeholder="Batch number or word"></label>' + sel('pr', 'product', 'Product') + sel('rm', 'rm_source', 'RM source') + sel('ex', 'exp_post_dry', 'Exp post dry') + '</div><div id="ivl">' + regList(s) + '</div>';
+}
+function regList(s) {
+  var a = regRows(s), n = iv.n || 40;
+  return '<p style="margin-top:14px"><b>' + kg(Math.round(sumKg(a, 'display_qty'))) + '</b> <span class="m">in ' + plural(a.length, 'batch', 'batches') + '. ' + (s === 'hist' ? 'These have left the floor.' : 'Quantity is red until there is a dry weight, then green.') + '</span></p>' + (a.length ? a.slice(0, n).map(function (r) {
+    var x = RES.filter(function (f) { return r[f[0]] != null; }).map(function (f) { return f[1] + ' ' + resv(r, f[0]); }).join(', ');
+    return '<button class="li iv" data-ib="' + E(r.num) + '"><span><b>' + E(r.num) + (r.product ? ' · ' + E(r.product) : '') + '</b><br><span class="m">' + [r.rm_source, r.stage].filter(Boolean).map(E).join(' · ') + '</span>' + (x ? '<br><span class="rs">' + x + '</span>' : '') + '</span><span class="rt">' + qkg(r) + pill(r.qc_verdict) + (r.dispatch_status !== 'Not Dispatched' ? pill(DSP[r.dispatch_status], r.dispatch_status) : '') + '</span></button>';
+  }).join('') + (a.length > n ? '<button class="link" data-ivm>Show more</button>' : '') : '<p class="m" style="padding-block:20px">No batches found</p>');
+}
+function batch(d) {
+  var r = rowsIn('reg').concat(rowsIn('hist')).filter(function (x) { return x.num === d.n; })[0], kv = function (k, v) { return '<div class="kv"><span class="m">' + k + '</span><span>' + v + '</span></div>'; };
+  if (!r) return shell('Batch ' + d.n, '', '<p class="m">No results here for this batch. It has most likely left the floor: see Dispatch History.</p>');
+  return shell('Batch ' + r.num, [r.product, r.stage, r.status].filter(Boolean).join(', '), '<div class="q"><h3>Quantity</h3>' + kv('Input', kg(r.input_qty)) + kv('Dry weight', kg(r.dry_qty_kg)) + kv('Allocated out', kg(r.allocated_kg || 0)) + kv('Available', qkg(r)) + (r.rm_source ? kv('RM source', E(r.rm_source)) : '') + '</div><div class="q"><h3>Results ' + pill(r.qc_verdict) + '</h3>' + RES.map(function (f) { return kv(f[1], resv(r, f[0])); }).join('') + Object.keys(r.mesh || {}).map(function (k) { var no = (r.mesh_bad || []).indexOf(k) >= 0; return kv('Mesh ' + E(k), '<span' + (no ? ' class="r"' : '') + '>' + nf(r.mesh[k]) + '%' + (no ? ' out of spec' : '') + '</span>'); }).join('') + (r.has_spec ? '' : '<span class="m">No final QC spec is set for this product.</span>') + '</div>' +
+    ((r.qc || []).length ? '<div class="q"><h3>Reading history</h3>' + r.qc.map(function (q) { return kv(E(q[0]) + ', ' + E(q[1]) + ', ' + CORE.dayName(q[4]), nf(q[2]) + (q[3] && !/Correct|No limits/.test(q[3]) ? ' ' + E(q[3]) : '')); }).join('') + '</div>' : '') +
+    '<div class="q"><h3>Where it went ' + pill(DSP[r.dispatch_status], r.dispatch_status) + '</h3>' + ((r.trail || []).map(function (t) { return kv([t.ty, t.lot && 'lot ' + t.lot, t.n > 1 && t.n + ' times', t['do'] && 'DO ' + t['do'], t.cu, t.st, t.po && 'PO ' + t.po, t.ct, t.pl, t.rg && 'regrade ' + t.rg, t.d && CORE.dayName(t.d, 1)].filter(Boolean).map(E).join(', '), kg(t.kg)); }).join('') || '<span class="m">No allocations recorded.</span>') + '</div>' +
+    '<div class="q"><h3>Remarks</h3>' + ((r.remark || '').trim() ? r.remark.trim().split('\n').map(function (t) { return '<div style="margin-bottom:6px;overflow-wrap:anywhere">' + E(t) + '</div>'; }).join('') : '<span class="m">None</span>') + '</div>');
+}
 var pwIn = function (id, t, ac) { return '<label>' + t + '<span class="pw"><input id="' + id + '" type="password" autocomplete="' + ac + '" autocapitalize="none" autocorrect="off" spellcheck="false"><button type="button" data-eye="' + id + '">Show</button></span></label>'; };
 function signIn() {
   var ms = ['MX', 'CB', 'VT1', 'RDS1', 'PCF', 'DRY', 'VIB', 'PACK'], fill = [70, 55, 80, 50, 65, 60, 45, 85], belt = ms.concat(ms).map(function (p, i) { return pic(p, fill[i % 8]); }).join('');
@@ -590,16 +648,16 @@ function signIn() {
     (must ? pwIn('p1', 'New password', 'new-password') + pwIn('p2', 'Same password again', 'new-password') + '<span class="m">At least 8 characters.</span>' : '<label>Sign-in name<input id="u" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username"></label>' + pwIn('p1', 'Password', 'current-password')) +
     '<p class="r" id="le" role="alert">' + E(loginErr) + '</p><button class="go" id="lb">' + (must ? 'Save my password' : 'Sign in') + '</button>' + (must ? '' : '<span class="m">Forgot it? An owner can reset it in the ERP, App Control.</span>') + '</form></div>';
 }
-function signOut(msg, keep) { var q = Q; tok = ''; SV = null; me = null; must = 0; L = null; F = {}; draft = {}; closeAll(); clearTimeout(timer); if (!keep) { Q = []; bad = []; store.wipe(); } else { Q = q; store.set(); } loginErr = msg || ''; tab = 'home'; net(); draw(); }
+function signOut(msg, keep) { var q = Q; tok = ''; SV = null; me = null; INV = HIS = null; iv = { s: 'ov' }; must = 0; L = null; F = {}; draft = {}; closeAll(); clearTimeout(timer); if (!keep) { Q = []; bad = []; store.wipe(); } else { Q = q; store.set(); } loginErr = msg || ''; tab = 'home'; net(); draw(); }
 function draw(soft) {
   var inn = tok && !must; document.querySelector('header').hidden = document.querySelector('nav').hidden = !inn;
   if (!inn) { $('app').innerHTML = signIn(); $('wm').style.backgroundImage = ''; return; }
   if (!SV) { $('app').innerHTML = '<p class="m" style="padding-top:20vh;text-align:center">Opening…</p>'; return; }
   var wait = pend().length, ad = me.own || me.app;
   if (!DEMO) $('who').innerHTML = '<button data-me>' + E(me.n.split(' ')[0]) + '</button>';
-  $('nav').innerHTML = [['home', 'Home'], ['floor', 'Plant'], ['moves', me.all ? 'Moves' : 'My entries']].concat(ad ? [['ok', 'Approve' + (wait ? ' (' + wait + ')' : '')]] : [], me.own ? [['own', 'Team']] : []).map(function (n) { return '<button data-t="' + n[0] + '" ' + (tab === n[0] ? 'aria-current="page"' : '') + '>' + n[1] + '</button>'; }).join('');
-  if (tab === 'own' && !me.own || tab === 'ok' && !ad) tab = 'home';
-  $('app').innerHTML = { home: home, floor: floor, moves: moves, ok: approve, own: team }[tab]();
+  $('nav').innerHTML = [['home', 'Home'], ['floor', 'Plant'], ['moves', me.all ? 'Moves' : 'My entries']].concat(ad ? [['ok', 'Approve' + (wait ? ' (' + wait + ')' : '')]] : [], me.own ? [['own', 'Team']] : []).map(function (n) { return '<button data-t="' + n[0] + '" ' + ((tab === 'inv' ? 'home' : tab) === n[0] ? 'aria-current="page"' : '') + '>' + n[1] + '</button>'; }).join('');
+  if (tab === 'inv' && !me.i || tab === 'own' && !me.own || tab === 'ok' && !ad) tab = 'home';
+  $('app').innerHTML = { home: home, floor: floor, moves: moves, ok: approve, own: team, inv: stock }[tab]();
   if (stk.length && !(soft && /INPUT|SELECT/.test((document.activeElement || {}).tagName))) sheet();
   var t = encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="330" height="210"><text x="10" y="150" transform="rotate(-24 165 105)" font-family="sans-serif" font-size="15" fill="#808080">' + E(me.n) + ' · ' + CORE.dt(Date.now()) + '</text></svg>');
   $('wm').style.backgroundImage = 'url("data:image/svg+xml,' + t + '")';
@@ -647,12 +705,13 @@ var V = {
     return shell('Correct this', line(e).h + ': ' + line(e).s, (e.k === 'move' ? '<div class="q"><h3><label for="i_to">Went to</label></h3><select id="i_to">' + Object.keys(P).filter(function (k) { return k !== e.p; }).map(function (k) { return '<option value="' + k + '" ' + (k === d.to ? 'selected' : '') + '>' + P[k][0] + '</option>'; }).join('') + '</select></div>' : '') + (e.a != null && (!e.nb || me.q) ? '<div class="q"><h3>' + uname[e.u] + '</h3>' + qty('a', e.u, d.a) + '</div>' : '') + why(d) + '<span class="m">' + plural(n, 'correction', 'corrections') + ' left on this entry. ' + E(SV.apr.join(' or ')) + ' must approve it. Until then the old value stays.</span><button class="link r" data-save="cancel">Cancel this entry completely</button>', '<button class="go" data-save="edit">Send for approval</button>');
   },
   me: function () {
-    var can = ['See what is in every place', 'Record moves and correct your own entries']; if (me.all) can.push('See everybody\'s entries'); if (me.q) can.push('Start batches and see NFG quantity'); if (me.app) can.push('Approve corrections and the day'); if (me.own) can.push('Approve corrections and see the team');
+    var can = ['See what is in every place', 'Record moves and correct your own entries']; if (me.all) can.push('See everybody\'s entries'); if (me.q) can.push('Start batches and see NFG quantity'); if (me.app) can.push('Approve corrections and the day'); if (me.i) can.push('See WIP and finished stock from the ERP'); if (me.own) can.push('Approve corrections and see the team');
     return shell(me.n, 'Signed in', '<div class="q"><h3>You can</h3>' + can.map(function (t) { return '<div>' + t + '</div>'; }).join('') + '</div>' + (DEMO ? '' : '<button data-cpw>Change password</button>') + '<button data-light>' + (document.documentElement.classList.contains('light') ? 'Dark screen' : 'Light screen, for sunlight') + '</button><button data-out>Sign out on this phone</button>' + (Q.length ? '<span class="r">' + plural(Q.length, 'entry has', 'entries have') + ' not been sent yet. Signing out now would lose them.</span>' : ''));
   },
   cpw: function () { return shell('Change password', '', '<form id="cf" style="display:grid;gap:18px">' + pwIn('c0', 'Password now', 'current-password') + pwIn('c1', 'New password, at least 8 characters', 'new-password') + pwIn('c2', 'New password again', 'new-password') + '<span class="m">If you also use the ERP, it gets the same new password.</span><p class="r" id="ce" role="alert"></p><button class="go" id="cb">Save</button></form>'); },
   stage: function (d) { var x = STG[d.i]; return shell(x[0], '', x[1].map(function (p) { var a = F[p] || []; return '<button class="v" data-p="' + p + '">' + pic(p) + '<span><h3>' + P[p][0] + '</h3><span class="m">' + (a.length ? a.map(function (l) { return E(l.m) + ', ' + amt(l); }).join('<br>') : F[p] === null ? 'Not reported' : 'Empty') + '</span></span><span class="go2">Open</span></button>'; }).join('')); },
   pick: function () { var ls = CORE.lots(F); return shell('Record a move', 'What moved?', places().filter(function (p) { return (F[p] || []).length && P[p][3].length; }).map(function (p) { return '<div class="q"><h3>In ' + P[p][0] + '</h3><div class="seg">' + F[p].map(function (l) { return '<button data-pm="' + p + '" data-m="' + E(l.m) + '">' + E(l.m) + '</button>'; }).join('') + '</div></div>'; }).join('') + (ls.length ? '' : '<span>Nothing is recorded in the plant yet.</span>') + '<button class="link" data-t="floor">It is not in this list. Open the plant</button>'); },
+  batch: batch,
   form: function (d) { var f = def(d.p, d.n); return shell(d.n + (f.rep ? ' ' + d.no : ''), d.m + ', ' + P[d.p][0], fields(f, d), (f.mv ? '<button data-last aria-pressed="' + !!d.last + '">' + (d.last ? '✓ ' : '') + 'This was the last one</button>' : '') + '<button class="go" id="sv" data-save="form" ' + (filled(d) ? '' : 'disabled') + '>Save</button>'); }
 };
 var why = function (d) { return '<div class="q"><h3><label for="i_w">Reason</label></h3><input id="i_w" value="' + E(d.w || '') + '" placeholder="For example: counted again"><span class="r" id="need" hidden>Please write the reason.</span></div>'; };
@@ -687,7 +746,12 @@ function save(kind) {
 }
 document.addEventListener('click', function (ev) {
   var b = ev.target.closest('button'); if (!b || b.disabled) return; var s = b.dataset, d = top(), l;
-  if (s.t) { closeAll(); tab = s.t; draw(); scrollTo(0, 0); }
+  if (s.ivs) { iv.s = s.ivs; iv.n = 0; iv.pr = iv.rm = iv.ex = iv.q = ''; iv.e = 0; draw(); }
+  else if ('ivr' in s) { iv.e = 0; draw(); }
+  else if (s.ivo) { iv['o' + s.ivo] = 1; draw(); }
+  else if ('ivm' in s) { iv.n = (iv.n || 40) + 60; $('ivl').innerHTML = regList(iv.s); }
+  else if (s.ib) go({ v0: 'batch', n: s.ib });
+  else if (s.t) { closeAll(); tab = s.t; draw(); scrollTo(0, 0); }
   else if (s.eye) { var ip = $(s.eye), sh = ip.type === 'password'; ip.type = sh ? 'text' : 'password'; b.textContent = sh ? 'Hide' : 'Show'; }
   else if ('pick' in s) go({ v0: 'pick' });
   else if (s.stg) { var g = STG[+s.stg][1]; go(g.length === 1 ? { v0: 'place', p: g[0] } : { v0: 'stage', i: +s.stg }); }
@@ -726,7 +790,7 @@ document.addEventListener('click', function (ev) {
 });
 function copy(t, b) { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { b.textContent = 'Copied'; }, function () { var x = document.createElement('textarea'); x.value = t; document.body.appendChild(x); x.select(); try { document.execCommand('copy'); b.textContent = 'Copied'; } catch (e) {} x.remove(); }); }
 document.addEventListener('input', function (ev) {
-  var i = ev.target.id, d = top(), v = ev.target.value; if (!d) return;
+  var i = ev.target.id, d = top(), v = ev.target.value; if (/^v_/.test(i)) { iv[i.slice(2)] = v; iv.n = 0; $('ivl').innerHTML = regList(iv.s); return; } if (!d) return;
   if (i === 'i_a' || i === 'i_left') { var k = i.slice(2); d[k] = v.replace(/\D/g, ''); var had = $('dlg').querySelector('.df .go').disabled, okNow = +d[k] > 0; if (d.v0 === 'move' && k === 'a') { sheet(); var x = $(i); x.focus(); x.setSelectionRange(9, 9); } else { ev.target.value = d[k]; ready(d); } }
   else if (i === 'i_m') { d.m = d.v0 === 'nb' ? v.replace(/\D/g, '') : v; if (d.m !== v) ev.target.value = d.m; ready(d); }
   else if (i === 'i_at') d.at = v; else if (i === 'i_w') { d.w = v; $('need').hidden = true; } else if (i === 'i_to') d.to = v;
@@ -759,8 +823,8 @@ document.addEventListener('submit', function (ev) {
 });
 addEventListener('online', function () { sync(); }); document.addEventListener('visibilitychange', function () { if (!document.hidden) { var t = CORE.dayOf(Date.now()); if (draw.d && draw.d !== t && day === draw.d) day = t; draw.d = t; sync(); } }); draw.d = day;
 try { if (localStorage.getItem('innotek-light')) document.documentElement.classList.add('light'); } catch (e) {}
-var o = store.get(); tok = o.tok || ''; SV = o.SV || null; Q = o.Q || []; bad = o.bad || []; must = o.must || 0;
-if (DEMO) { window.demoUI({ as: function (t) { closeAll(); tok = t; SV = null; Q = []; must = 0; draft = {}; return sync(1); }, sync: sync }); }
+var o = store.get(); tok = o.tok || ''; SV = o.SV || null; INV = o.INV || null; Q = o.Q || []; bad = o.bad || []; must = o.must || 0;
+if (DEMO) { window.demoUI({ as: function (t) { closeAll(); tok = t; SV = null; INV = HIS = null; iv = { s: 'ov' }; Q = []; must = 0; draft = {}; return sync(1); }, sync: sync }); }
 else { if (tok && SV) calc(); draw(); if (tok) sync(1); if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {}); }
 })();
 </script></body></html>
