@@ -68,6 +68,7 @@ dialog::backdrop{background:#0009}
 .iv{grid-template-columns:1fr auto;gap:12px;width:100%;text-align:left;align-items:start}button.iv{border-width:1px 0 0;border-radius:0;background:none;padding-inline:0}.iv .rt{display:grid;justify-items:end;gap:5px;text-align:right}.iv .rs{font-size:15px}.g{color:var(--wet)}
 .pl{display:inline-block;font-size:13px;font-weight:600;line-height:1.3;border:1px solid var(--line);border-radius:99px;padding:2px 9px;color:var(--dim);white-space:nowrap}.pl.ok{color:var(--wet);border-color:currentColor}.pl.no{color:var(--red);border-color:currentColor}.pl.wa{color:var(--dry);border-color:currentColor}.pl.in{color:var(--act);border-color:currentColor}
 .kv{display:flex;justify-content:space-between;gap:14px;border-top:1px solid var(--line);padding-block:8px}.kv>:last-child{text-align:right;flex:none;max-width:60%}
+.bm{display:grid;gap:8px;width:100%;text-align:left;border-width:1px 0 0;border-radius:0;background:none;padding:12px 0}.bs{display:grid;grid-template-columns:repeat(8,1fr);gap:3px}.bs>span{display:grid;justify-items:center;font-weight:600;color:var(--dim);border:1px solid transparent;border-radius:7px;padding:3px 0}.bs small{font-size:12px;font-weight:400;color:var(--dim)}.bs .ok{color:var(--wet)}.bs .wa,.am{color:var(--dry)}.bs .at{border-color:var(--ink);background:var(--soft)}.bm .rs{font-size:15px}.bp{border-top:1px solid var(--line);padding-block:12px}.bp h3{margin-bottom:4px}.br{margin-top:10px}.br>div:not(.kv){margin-top:3px}
 .nb{display:grid;gap:8px;margin-top:28px;border-top:1px solid var(--line);padding-top:16px}.nb label{font-weight:600}.nb textarea{min-height:92px;resize:vertical}.nb button{justify-self:start}
 .tg .seg{grid-template-columns:repeat(3,1fr);margin-top:6px}.tg .seg button{min-height:44px}.pg{width:100%;height:auto;display:block;border-radius:6px;background:#fff}.two{display:grid;gap:10px}
 #toast{position:fixed;inset:auto 16px calc(88px + env(safe-area-inset-bottom));margin:auto;max-width:420px;background:var(--ink);color:var(--bg);border-radius:10px;padding:13px 16px;z-index:9;font-weight:600}
@@ -492,7 +493,7 @@ var CORE = (function () {
 'use strict';
 var API = 'https://script.google.com/macros/s/AKfycbz3qfcu8lg_j-wAvAG94yNiVGh_XvNNSQDT_VZovvQ1A6DO9kUHHI_DQFWD0QPoCERL/exec', DEMO = typeof demoApi === 'function', KEY = 'innotek-floor-1';
 var $ = function (i) { return document.getElementById(i); }, E = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt() + ';'; }); };
-var P = CORE.P, am = CORE.am, me = null, SV = null, L = null, F = {}, Q = [], bad = [], tok = '', tab = 'home', day = CORE.dayOf(Date.now()), stk = [], busy = 0, off = 0, timer = 0, must = 0, draft = {}, loginErr = '', INV = null, HIS = null, iv = { s: 'ov' }, ivb = 0, nt = {}, rc = {};
+var P = CORE.P, am = CORE.am, me = null, SV = null, L = null, F = {}, Q = [], bad = [], tok = '', tab = 'home', day = CORE.dayOf(Date.now()), stk = [], busy = 0, off = 0, timer = 0, must = 0, draft = {}, loginErr = '', INV = null, HIS = null, iv = { s: 'rd' }, ivb = 0, nt = {}, rc = {};
 var store = { get: function () { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }, set: function () { try { localStorage.setItem(KEY, JSON.stringify({ tok: tok, SV: SV, Q: Q, bad: bad, must: must, INV: INV })); } catch (e) {} }, wipe: function () { try { localStorage.removeItem(KEY); } catch (e) {} } };
 var nid = function () { return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 9); };
 var plural = function (n, a, b) { return n + ' ' + (n === 1 ? a : b); };
@@ -578,14 +579,14 @@ function home() {
   places().forEach(function (p) { var a = (F[p] || []).filter(function (l) { return CORE.isLate(l, now); }); if (a.length) row(P[p][0] + ': ' + (a.length === 1 ? E(a[0].m) + ' waiting ' + CORE.since(a[0].since, now) : a.length + ' waiting more than 3 days'), 'data-p="' + p + '"', 'Open', 1); });
   var ev = mineOnly(CORE.ofDay(L, today)).sort(function (a, b) { return b.t - a.t; }), seen = me.own ? SV.ps.filter(function (p) { return p.seen && CORE.dayOf(p.seen) === today; }).map(function (p) { return p.n.split(' ')[0]; }) : [];
   return '<div class="home">' + errs() + '<div class="hi"><h2>' + hello() + ', ' + E(me.n.split(' ')[0]) + '</h2><span class="m">' + CORE.dayName(today, 1) + '</span></div>' +
-    (me.m ? '<div class="two"><button class="go" data-pick>Record a move</button>' + (SV.forms ? '<button data-rs>Add readings</button>' : '') + '<button data-pb="">Report a problem</button></div>' : '') +
+    (me.m ? '<div class="two"><button class="go" data-pick>Record a move</button>' + (SV.forms ? '<button data-rs>Add readings</button>' : '') + '<button data-pb="">Report a problem</button>' + (me.i ? '<button data-ivs="rd">Batch readings</button>' : '') + '</div>' : '') +
     nextB(now) + '<section><h3>In the plant now</h3><div class="hx">' + STG.map(function (x, i) {
       var a = inStage(x), n = a.map(function (l) { return l.m; }).filter(function (m, j, z) { return z.indexOf(m) === j; }).length, late = a.some(function (l) { return CORE.isLate(l, now); }), dry = P[x[1][0]][5];
       return '<button class="' + (a.length ? dry ? 'dry' : 'wet' : 'mt') + '" data-stg="' + i + '" aria-label="' + x[0] + ', ' + plural(n, 'material', 'materials') + (late ? ', some waiting too long' : '') + '"><svg viewBox="0 0 100 104" aria-hidden="true">' + (i % 4 < 3 ? '<path class="ln" d="M92 52h16"/>' : '') + '<path class="h" d="M50 6l40 23v46L50 98 10 75V29z"/><text x="50" y="64">' + (n || '–') + '</text>' + (late ? '<circle class="late" cx="86" cy="20" r="10"/>' : '') + '</svg>' + x[0] + '</button>';
     }).join('') + '</div></section>' +
     '<section><h3>Needs attention</h3>' + (todo.length ? '<div class="todo">' + todo.join('') + '</div>' : '<span class="m">Nothing is waiting.</span>') + '</section>' +
     '<section><h3>' + (me.all ? 'Recorded today: ' : 'Your entries today: ') + ev.length + '</h3>' + ev.slice(0, 3).map(function (e) { var x = line(e); return '<div class="li ' + (e.x ? 'x' : '') + '"><b>' + E(x.h) + '</b><span>' + E(x.s) + '</span><span class="m">' + CORE.tm(e.t) + ', ' + E(e.by) + '</span></div>'; }).join('') + (ev.length > 3 ? '<button class="link" data-t="moves">See all</button>' : '') + '</section>' +
-    (me.i ? '<section><h3>WIP and finished stock</h3><div class="todo"><button data-t="inv"><span>' + (SV.inv ? SV.inv.n[0] + ' in WIP, ' + SV.inv.n[1] + ' in quarantine, ' + SV.inv.n[2] + ' finished' : 'From the ERP') + '</span><span>See</span></button></div></section>' : '') +
+    (me.i ? '<section><h3>WIP and finished stock</h3><div class="todo"><button data-ivs="ov"><span>' + (SV.inv ? SV.inv.n[0] + ' in WIP, ' + SV.inv.n[1] + ' in quarantine, ' + SV.inv.n[2] + ' finished' : 'From the ERP') + '</span><span>See</span></button></div></section>' : '') +
     (me.own ? '<section><h3>Team and ERP</h3><span>' + (seen.length ? 'Signed in today: ' + E(seen.join(', ')) : 'Nobody has signed in today') + '</span><br>' + erpLine() + '</section>' : '') + '</div>';
 }
 var erpLine = function () { var t = SV.erp && SV.erp.at; return '<span class="m">' + (t ? 'ERP last connected ' + CORE.dt(t) + ', ' + CORE.tm(t) : 'ERP not connected yet') + '</span>'; };
@@ -657,10 +658,65 @@ function team() {
 var nf = function (v) { return v == null || v === '' ? '—' : typeof v === 'number' ? v.toLocaleString('en-IN', { maximumFractionDigits: 2 }) : E(v); }, kg = function (v) { return v == null ? '—' : nf(v) + ' kg'; };
 var DSP = { 'Not Dispatched': 'Not sent', 'Partially Dispatched': 'Partly sent', 'Fully Dispatched': 'Fully sent' }, VC = { Passed: 'ok', 'Needs Rework': 'no', Pending: 'wa', 'No Spec': '', 'Near Complete': 'wa', WIP: 'in', Started: 'in', 'Awaiting FG QC': 'wa', CRITICAL: 'no', LOW: 'wa', OK: 'ok', 'Partially Dispatched': 'wa', 'Fully Dispatched': 'ok' };
 var pill = function (t, k) { return t ? '<span class="pl ' + (VC[k || t] || '') + '">' + E(t) + '</span>' : ''; };
-var IVT = [['ov', 'Overview'], ['reg', 'Batch Register'], ['hist', 'Dispatch History'], ['rec', 'Recovered / ETP'], ['left', 'Leftover Stock']];
+var IVT = [['rd', 'Batch readings'], ['ov', 'Overview'], ['reg', 'Batch Register'], ['hist', 'Dispatch History'], ['rec', 'Recovered / ETP'], ['left', 'Leftover Stock']];
 function fetchInv(part) {
   if (ivb) return; ivb = 1; var was = tok;
-  call({ do: 'inv', part: part }).then(function (j) { if (was !== tok) return; if (j.auth) return signOut('Please sign in again.', 1); if (j.err) throw 0; var x = { at: j.at || 1, d: j.d || null }; if (part === 'hist') HIS = x; else { INV = x; store.set(); } iv.e = 0; }).catch(function () { iv.e = 1; }).then(function () { ivb = 0; if (was === tok && tab === 'inv') draw(1); });
+  call({ do: 'inv', part: part }).then(function (j) { if (was !== tok) return; if (j.auth) return signOut('Please sign in again.', 1); if (j.err) throw 0; var x = { at: j.at || 1, d: j.d || null }; if (part === 'hist') HIS = x; else { INV = x; store.set(); } iv.e = 0; }).catch(function () { iv.e = 1; }).then(function () { ivb = 0; if (was === tok && (tab === 'inv' || (top() || {}).v0 === 'batch')) draw(1); });
+}
+// ---- one batch, every reading. What the phone holds is shown at once, older entries follow from the Sheet.
+var BT = {}, bname = function (n) { return /^\d+$/.test(n) ? 'Batch ' + n : n; }, bnum = function (m) { return String(m).replace(/^Batch (\d+)$/, '$1'); };
+var ES = { 'NFG Tested': 0, 'Pre-Mix': 0, CB: 1, Decant: 2, 'Tank Wash': 2, RDS: 3, Centrifuge: 4, Blending: 5, Drying: 6, Vibro: 7, Packaging: 7 };
+function fetchBat(m) {
+  var b = BT[m], was = tok; if (b && (b.on || Date.now() - b.at < 6e4)) return; BT[m] = b = b || { ev: [], sum: {} }; b.on = 1; b.at = Date.now();
+  call({ do: 'bat', m: m }).then(function (j) { if (j.auth || j.err) throw 0; b.ev = j.ev; b.sum = j.sum; b.e = 0; }).catch(function () { b.e = 1; b.at = 0; }).then(function () { b.on = 0; if (was === tok && (top() || {}).v0 === 'batch') draw(1); });
+}
+function evOf(m) { var h = {}, a = L.ev.filter(function (e) { h[e.id] = 1; return e.m === m; }); return a.concat(((BT[m] || {}).ev || []).filter(function (e) { return !h[e.id]; })).filter(function (e) { return !e.x; }).sort(function (x, y) { return x.t - y.t; }); }
+function staysOf(m) { var log = []; CORE.replay(L.base, L.ev, 0, log); return log.filter(function (s) { return s.m === m; }).concat(CORE.lots(F).filter(function (l) { return l.m === m; })); }
+// what one stage still waits for. Only places where the batch was, or where something is written.
+function gapsOf(ev, ps, st, m) {
+  var n = 0, have = 0, left = []; ps.forEach(function (p) {
+    if (!st.some(function (s) { return s.p === p; }) && !ev.some(function (e) { return e.p === p && e.k === 'data'; })) return;
+    CORE.guide(ev, p, { m: m, since: 0, steps: {} }).forEach(function (g) { if (g.opt) return; n++; if (g.ok || g.upto && g.times) have++; if (!g.ok) left.push((ps.length > 1 ? P[p][0] + ' ' : '') + g.n + (g.need > 1 ? ', ' + g.times + ' of ' + g.need : g.upto && g.times ? ', ' + g.times + ' so far, last one not marked' : '')); });
+  }); return { n: n, have: have, left: left };
+}
+function latest(ev, r) {
+  var o = [], get = { Exp: function (v) { return v.expansion; }, pH: function (v) { return v.ph; }, Moisture: function (v) { var a = [v.m1, v.m2, v.m3, v.moisture].filter(function (x) { return x != null && x !== ''; }); return a.length ? Math.round(a.reduce(function (s, x) { return s + +x; }, 0) / a.length * 10) / 10 : null; }, Ash: function (v) { return v.ash; } }, old = { Exp: ['exp_post_dry', 'exp_at_efbd', 'exp_post_cf', 'exp_post_cb'], pH: ['ph'], Moisture: ['moisture'], Ash: [] }, un = { Exp: ' ml', Moisture: '%', Ash: '%' };
+  Object.keys(get).forEach(function (k) {
+    var e = ev.filter(function (z) { var x = z.k === 'data' && get[k](CORE.eff(z).v); return x != null && x !== '' && x !== false; }).pop(), f = r && old[k].filter(function (q) { return r[q] != null; })[0];
+    if (e) o.push(k + ' ' + get[k](CORE.eff(e).v) + (un[k] || '') + ' (' + P[e.p][0] + ')'); else if (f) o.push(k + ' ' + nf(r[f]) + (un[k] || ''));
+  }); return o.join(', ');
+}
+var erpIn = function (r, i) { return (r && r.sd || []).some(function (x) { return ES[x[0]] === i; }) || (r && r.sw || []).some(function (x) { return ES[x] === i; }); };
+function readingsList() {
+  var rows = {}, q = (iv.q || '').trim().toLowerCase(), at = {}; rowsIn('reg').forEach(function (r) { rows[bname(r.num)] = r; });
+  CORE.lots(F).forEach(function (l) { rows[l.m] = rows[l.m] || null; (at[l.m] = at[l.m] || []).push(l); }); L.ev.forEach(function (e) { if (!e.x && e.m && e.k !== 'note') rows[e.m] = rows[e.m] || null; });
+  var ms = Object.keys(rows).filter(function (m) { return !q || (m + ' ' + ((rows[m] || {}).product || '')).toLowerCase().indexOf(q) >= 0; }).sort(function (a, b) { return !at[a] - !at[b] || (+bnum(b) || 0) - (+bnum(a) || 0) || (a < b ? -1 : 1); }), n = iv.n || 40;
+  return ms.slice(0, n).map(function (m, i) {
+    var r = rows[m], ev = evOf(m), st = staysOf(m), here = (at[m] || []).map(function (l) { return l.p; }), now = here.filter(function (p, j) { return here.indexOf(p) === j; }).map(function (p) { return P[p][0]; }).join(', '), la = latest(ev, r);
+    return (i === 0 && at[m] ? '<h3 style="margin-top:20px">In the plant now</h3>' : !at[m] && (i === 0 || at[ms[i - 1]]) ? '<h3 style="margin-top:28px">Others on record</h3>' : '') + '<button class="bm" data-ib="' + E(bnum(m)) + '"><span><b>' + E(m) + '</b> <span class="m">' + E([(r || {}).product, now].filter(Boolean).join(', ')) + '</span></span><span class="bs">' + STG.map(function (x, j) {
+      var g = gapsOf(ev, x[1], st, m), any = ev.some(function (e) { return e.k === 'data' && x[1].indexOf(e.p) >= 0; }), c = any ? (g.left.length ? 'wa' : 'ok') : erpIn(r, j) ? 'er' : '', t = any && g.left.length ? g.have + '/' + g.n : c ? '✓' : '–';
+      return '<span class="' + c + (here.some(function (p) { return x[1].indexOf(p) >= 0; }) ? ' at' : '') + '" aria-label="' + x[0] + ', ' + ({ ok: 'complete', wa: g.left.length + ' missing', er: 'in the ERP' }[c] || 'nothing recorded') + '"><small>' + ['Pre', 'CB', 'VT', 'RDS', 'PCF', 'SRM', 'Dry', 'Pack'][j] + '</small>' + t + '</span>';
+    }).join('') + '</span>' + (la ? '<span class="rs">' + E(la) + '</span>' : '') + '</button>';
+  }).join('') + (ms.length > n ? '<button class="link" data-ivm>Show more</button>' : '') + (ms.length ? '' : '<p class="m" style="padding-block:20px">No batches found</p>');
+}
+function readings() {
+  return '<div class="ivf" style="grid-template-columns:1fr"><label class="m">Search<input id="v_q" value="' + E(iv.q || '') + '" placeholder="Batch number or product"></label></div><p class="m" style="margin-top:12px"><span class="g">✓</span> all readings written. <span class="am">2/3</span> some missing. Grey ✓ from the ERP. – nothing yet. Framed: the batch is there now. Tap a batch to see everything.</p><div id="ivl">' + readingsList() + '</div>';
+}
+var erpv = function (v) { return v === true ? 'Yes' : v === false ? 'No' : /^\d\d:\d\d$/.test(v) ? (v.slice(0, 2) % 12 || 12) + v.slice(2) + (+v.slice(0, 2) < 12 ? ' am' : ' pm') : /^\d{4}-\d\d-\d\d$/.test(v) ? CORE.dayName(v) : nf(v); };
+function batchReadings(m, r) {
+  var ev = evOf(m), st = staysOf(m), b = BT[m] || {}, fl = (INV && INV.d && INV.d.fl) || {}, none = [], w = function (t) { return CORE.dt(t) + ', ' + CORE.tm(t); };
+  var h = STG.map(function (x, i) {
+    var ps = x[1], many = ps.length > 1, pn = function (p) { return many ? P[p][0] + ': ' : ''; }, mine = ev.filter(function (e) { return ps.indexOf(e.p) >= 0 && (e.k === 'data' || e.k === 'step'); }), s = st.filter(function (z) { return ps.indexOf(z.p) >= 0; }), sd = (r && r.sd || []).filter(function (z) { return ES[z[0]] === i; }), g = gapsOf(ev, ps, s, m), G = {}, K = [];
+    if (!mine.length && !sd.length && !s.length) { none.push(x[0]); return ''; }
+    mine.forEach(function (e) { var k = pn(e.p) + (e.k === 'step' ? e.s : e.n); if (!G[k]) { G[k] = []; K.push(k); } G[k].push(e); });
+    return '<section class="bp"><h3>' + (many ? { 2: 'Vertical tanks', 3: 'RDS', 7: 'Vibro and packing' }[i] : P[ps[0]][0]) + '</h3>' +
+      s.map(function (z) { return '<span class="m" style="display:block">' + pn(z.p) + 'in ' + w(z.since) + (z.t ? ', out ' + w(z.t) + (z.to ? ' to ' + P[z.to][0] : '') : ', here now') + '</span>'; }).join('') +
+      K.map(function (k) { return '<div class="br"><b>' + E(k) + '</b>' + G[k].map(function (e, j) { return '<div>' + (G[k].length > 1 ? (j + 1) + '. ' : '') + E(e.k === 'step' ? 'Done' : CORE.vals(e, CORE.eff(e).v)) + '<br><span class="m">' + E(e.by) + ', ' + w(e.t) + (CORE.pendc(e) ? ', correction waiting' : e.cf && !e.st ? ', two different entries' : '') + '</span></div>'; }).join('') + '</div>'; }).join('') +
+      ps.reduce(function (a, p) { return a.concat(((b.sum || {})[p] || []).map(function (y) { return '<span class="' + (y.r ? 'r' : 'g') + '" style="display:block;margin-top:6px">' + pn(p) + E(y.t) + '</span>'; })); }, []).join('') +
+      sd.map(function (z) { return '<div class="br"><b>' + E(z[0]) + ' form in the ERP' + (z[1] > 1 ? ', pass ' + z[1] : '') + '</b> <span class="m">' + CORE.dayName(z[2], 1) + (z[3] ? ', ' + E(z[3]) : '') + '</span>' + Object.keys(z[4]).map(function (k) { var f = (fl[z[0]] || {})[k] || [k, '']; return '<div class="kv"><span class="m">' + E(f[0]) + '</span><span>' + erpv(z[4][k]) + (f[1] && typeof z[4][k] === 'number' ? ' ' + E(f[1]) : '') + '</span></div>'; }).join('') + '</div>'; }).join('') +
+      (g.left.length ? '<span class="am" style="display:block;margin-top:8px">Still missing: ' + E(g.left.join('; ')) + '</span>' : '') + '</section>';
+  }).join('');
+  return '<div class="q"><h3>Readings, stage by stage</h3>' + (b.on ? '<span class="m">Looking for older entries…</span>' : b.e ? '<span class="m">No connection. Only the last days are shown.</span>' : '') + h + (none.length ? '<p class="m" style="margin-top:12px">Nothing recorded: ' + none.join(', ') + '</p>' : '') + '</div>';
 }
 var rowsIn = function (s) { return s === 'hist' ? HIS && HIS.d || [] : INV && INV.d ? INV.d.reg : []; };
 var sumKg = function (a, k) { return a.reduce(function (s, r) { return s + (+r[k] || 0); }, 0); };
@@ -668,6 +724,7 @@ function stock() {
   var s = iv.s, X = s === 'hist' ? HIS : INV, at = SV.inv ? SV.inv.at : 0;
   if (!iv.e && (!X || X.at < at)) fetchInv(s === 'hist' ? 'hist' : 'now');
   var h = '<button class="link" data-t="home">‹ Home</button><h2 style="margin-top:4px">WIP / FG Summary</h2><p class="m" style="margin:4px 0 14px">Only to look at, same as in the ERP, Inventory. ' + (X && X.at > 1 ? 'Last change ' + CORE.dt(X.at) + ', ' + CORE.tm(X.at) + '. ' : '') + (SV.erp && SV.erp.at ? 'ERP last connected ' + CORE.dt(SV.erp.at) + ', ' + CORE.tm(SV.erp.at) + '.' : '') + '</p><div class="ivt" role="group" aria-label="Lists">' + IVT.map(function (t) { return '<button data-ivs="' + t[0] + '" aria-pressed="' + (s === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div>';
+  if (s === 'rd') return h + readings();
   if (!X || !X.d) return h + '<p class="m" style="padding-block:24px">' + (iv.e ? 'No connection. <button class="link" data-ivr>Try again</button>' : X ? 'The ERP has not sent this yet.' : 'Opening…') + '</p>';
   return h + (s === 'ov' ? overview(INV.d) : s === 'rec' ? flat(INV.d.rec, 'No recovered or ETP material recorded', function (r) { return [r.label + (r.batch_range ? ' (B.No ' + r.batch_range + ')' : ''), r.source_note, r.qty_kg, r.reference_only ? pill('Reference only') : '']; }) : s === 'left' ? flat(INV.d.left, 'No leftover stock available', function (r) { return [r.display_label, [r.product_code, r.source_lot_no && 'Lot ' + r.source_lot_no, r.origin, r.expansion_ml && 'Exp ' + r.expansion_ml + ' ml', r.notes].filter(Boolean).join(', '), r.remaining_kg, pill(r.status) + (r.qty_kg != null ? '<span class="m">of ' + kg(r.qty_kg) + '</span>' : '')]; }) : register(s));
 }
@@ -699,8 +756,9 @@ function regList(s) {
 }
 function batch(d) {
   var r = rowsIn('reg').concat(rowsIn('hist')).filter(function (x) { return x.num === d.n; })[0], kv = function (k, v) { return '<div class="kv"><span class="m">' + k + '</span><span>' + v + '</span></div>'; };
-  if (!r) return shell('Batch ' + d.n, '', '<p class="m">No results here for this batch. It has most likely left the floor: see Dispatch History.</p>');
-  return shell('Batch ' + r.num, [r.product, r.stage, r.status].filter(Boolean).join(', '), '<div class="q"><h3>Quantity</h3>' + kv('Input', kg(r.input_qty)) + kv('Dry weight', kg(r.dry_qty_kg)) + kv('Allocated out', kg(r.allocated_kg || 0)) + kv('Available', qkg(r)) + (r.rm_source ? kv('RM source', E(r.rm_source)) : '') + '</div><div class="q"><h3>Results ' + pill(r.qc_verdict) + '</h3>' + RES.map(function (f) { return kv(f[1], resv(r, f[0])); }).join('') + Object.keys(r.mesh || {}).map(function (k) { var no = (r.mesh_bad || []).indexOf(k) >= 0; return kv('Mesh ' + E(k), '<span' + (no ? ' class="r"' : '') + '>' + nf(r.mesh[k]) + '%' + (no ? ' out of spec' : '') + '</span>'); }).join('') + (r.has_spec ? '' : '<span class="m">No final QC spec is set for this product.</span>') + '</div>' +
+  var m = bname(d.n), ls = CORE.lots(F).filter(function (l) { return l.m === m; }).map(function (l) { return P[l.p][0]; }).filter(function (p, i, a) { return a.indexOf(p) === i; }).join(', '), rd = batchReadings(m, r);
+  if (!r) return shell(m, ls ? 'In ' + ls + ' now' : '', rd + '<p class="m">The ERP stock list has no results for it yet.</p>');
+  return shell(m, [r.product, ls ? 'in ' + ls + ' now' : r.stage, r.status].filter(Boolean).join(', '), rd + '<div class="q"><h3>Quantity</h3>' + kv('Input', kg(r.input_qty)) + kv('Dry weight', kg(r.dry_qty_kg)) + kv('Allocated out', kg(r.allocated_kg || 0)) + kv('Available', qkg(r)) + (r.rm_source ? kv('RM source', E(r.rm_source)) : '') + '</div><div class="q"><h3>Results ' + pill(r.qc_verdict) + '</h3>' + RES.map(function (f) { return kv(f[1], resv(r, f[0])); }).join('') + Object.keys(r.mesh || {}).map(function (k) { var no = (r.mesh_bad || []).indexOf(k) >= 0; return kv('Mesh ' + E(k), '<span' + (no ? ' class="r"' : '') + '>' + nf(r.mesh[k]) + '%' + (no ? ' out of spec' : '') + '</span>'); }).join('') + (r.has_spec ? '' : '<span class="m">No final QC spec is set for this product.</span>') + '</div>' +
     ((r.qc || []).length ? '<div class="q"><h3>Reading history</h3>' + r.qc.map(function (q) { return kv(E(q[0]) + ', ' + E(q[1]) + ', ' + CORE.dayName(q[4]), nf(q[2]) + (q[3] && !/Correct|No limits/.test(q[3]) ? ' ' + E(q[3]) : '')); }).join('') + '</div>' : '') +
     '<div class="q"><h3>Where it went ' + pill(DSP[r.dispatch_status], r.dispatch_status) + '</h3>' + ((r.trail || []).map(function (t) { return kv([t.ty, t.lot && 'lot ' + t.lot, t.n > 1 && t.n + ' times', t['do'] && 'DO ' + t['do'], t.cu, t.st, t.po && 'PO ' + t.po, t.ct, t.pl, t.rg && 'regrade ' + t.rg, t.d && CORE.dayName(t.d, 1)].filter(Boolean).map(E).join(', '), kg(t.kg)); }).join('') || '<span class="m">No allocations recorded.</span>') + '</div>' +
     '<div class="q"><h3>Remarks</h3>' + ((r.remark || '').trim() ? r.remark.trim().split('\n').map(function (t) { return '<div style="margin-bottom:6px;overflow-wrap:anywhere">' + E(t) + '</div>'; }).join('') : '<span class="m">None</span>') + '</div>');
@@ -712,7 +770,7 @@ function signIn() {
     (must ? pwIn('p1', 'New password', 'new-password') + pwIn('p2', 'Same password again', 'new-password') + '<span class="m">At least 8 characters.</span>' : '<label>Sign-in name<input id="u" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username"></label>' + pwIn('p1', 'Password', 'current-password')) +
     '<p class="r" id="le" role="alert">' + E(loginErr) + '</p><button class="go" id="lb">' + (must ? 'Save my password' : 'Sign in') + '</button>' + (must ? '' : '<span class="m">Forgot it? An owner can reset it in the ERP, App Control.</span>') + '</form></div>';
 }
-function signOut(msg, keep) { var q = Q; tok = ''; SV = null; me = null; INV = HIS = null; iv = { s: 'ov' }; must = 0; L = null; F = {}; draft = {}; nt = {}; rc = {}; closeAll(); clearTimeout(timer); if (!keep) { Q = []; bad = []; store.wipe(); } else { Q = q; store.set(); } loginErr = msg || ''; tab = 'home'; net(); draw(); }
+function signOut(msg, keep) { var q = Q; tok = ''; SV = null; me = null; INV = HIS = null; iv = { s: 'rd' }; BT = {}; must = 0; L = null; F = {}; draft = {}; nt = {}; rc = {}; closeAll(); clearTimeout(timer); if (!keep) { Q = []; bad = []; store.wipe(); } else { Q = q; store.set(); } loginErr = msg || ''; tab = 'home'; net(); draw(); }
 function draw(soft) {
   var inn = tok && !must; document.querySelector('header').hidden = document.querySelector('nav').hidden = !inn;
   if (!inn) { $('app').innerHTML = signIn(); $('wm').style.backgroundImage = ''; return; }
@@ -753,7 +811,7 @@ var V = {
   place: function (d) {
     var p = d.p, a = F[p] || [];
     return shell(P[p][0], a.length ? '' : F[p] === null ? 'Nobody has reported what is inside' : 'Empty', '<div style="max-width:230px">' + pic(p) + '</div>' + probs(p).map(function (e) { return '<div class="li"><b class="r">' + E(e.s) + '</b>' + (e.n ? '<span>' + E(e.n) + '</span>' : '') + '<span class="m">' + CORE.dt(e.t) + ', ' + CORE.tm(e.t) + (e.by ? ', ' + E(e.by) : '') + '</span><div class="row"><button data-ok="' + e.id + '">Solved</button></div></div>'; }).join('') + a.map(function (l) {
-      return '<div class="q"><h3>' + E(l.m) + tag(l) + '</h3><span>' + amt(l) + '</span><br><span class="m">Here since ' + CORE.dt(l.since) + ', ' + CORE.tm(l.since) + (l.note ? '. ' + E(l.note) : '') + '</span>' + guide(p, l) + (me.m && P[p][3].length ? '<button class="go" style="margin-top:12px" data-mv="' + E(l.m) + '">Move ' + E(l.m) + '</button>' : '') + '</div>';
+      return '<div class="q"><h3>' + E(l.m) + tag(l) + '</h3><span>' + amt(l) + '</span><br><span class="m">Here since ' + CORE.dt(l.since) + ', ' + CORE.tm(l.since) + (l.note ? '. ' + E(l.note) : '') + '</span>' + (me.i ? '<br><button class="link" data-ib="' + E(bnum(l.m)) + '">All readings of ' + E(l.m) + '</button>' : '') + guide(p, l) + (me.m && P[p][3].length ? '<button class="go" style="margin-top:12px" data-mv="' + E(l.m) + '">Move ' + E(l.m) + '</button>' : '') + '</div>';
     }).join('') + otherB(d, a) + (me.m ? '<div style="display:grid;gap:2px">' + (p === 'MX' ? me.q ? a.length ? '<button class="link" data-new>Start a new batch here</button>' : '<button class="go" data-new>Start a new batch</button>' : '<span class="m">New batches are started by ' + E(SV.apr.join(' or ')) + '.</span>' : '') + (a.length ? '<button class="link" data-put="0">Something else is in here too</button><button class="link" data-put="1">This is wrong, correct it</button>' : '<button class="' + (p === 'MX' ? 'link' : 'go') + '" data-put="1">Record what is inside</button>') + '<button class="link" data-pb="' + p + '">Report a problem here</button></div>' : '') + noteBox(p, 'Anything else about ' + P[p][0] + '?'));
   },
   move: function (d) {
@@ -843,11 +901,11 @@ function save(kind) {
 }
 document.addEventListener('click', function (ev) {
   var b = ev.target.closest('button'); if (!b || b.disabled) return; var s = b.dataset, d = top(), l;
-  if (s.ivs) { iv.s = s.ivs; iv.n = 0; iv.pr = iv.rm = iv.ex = iv.q = ''; iv.e = 0; draw(); }
+  if (s.ivs) { if (tab !== 'inv') { closeAll(); tab = 'inv'; scrollTo(0, 0); } iv.s = s.ivs; iv.n = 0; iv.pr = iv.rm = iv.ex = iv.q = ''; iv.e = 0; draw(); }
   else if ('ivr' in s) { iv.e = 0; draw(); }
   else if (s.ivo) { iv['o' + s.ivo] = 1; draw(); }
-  else if ('ivm' in s) { iv.n = (iv.n || 40) + 60; $('ivl').innerHTML = regList(iv.s); }
-  else if (s.ib) go({ v0: 'batch', n: s.ib });
+  else if ('ivm' in s) { iv.n = (iv.n || 40) + 60; $('ivl').innerHTML = iv.s === 'rd' ? readingsList() : regList(iv.s); }
+  else if (s.ib) { fetchBat(bname(s.ib)); if (!INV || INV.at < (SV.inv || {}).at) fetchInv('now'); go({ v0: 'batch', n: s.ib }); }
   else if (s.t) { closeAll(); tab = s.t; draw(); scrollTo(0, 0); }
   else if (s.eye) { var ip = $(s.eye), sh = ip.type === 'password'; ip.type = sh ? 'text' : 'password'; b.textContent = sh ? 'Hide' : 'Show'; }
   else if ('pick' in s) go({ v0: 'pick' });
@@ -1002,7 +1060,7 @@ function share(d, what, b) {
 
 function copy(t, b) { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { if (b) b.textContent = 'Copied'; }, function () { var x = document.createElement('textarea'); x.value = t; document.body.appendChild(x); x.select(); try { document.execCommand('copy'); if (b) b.textContent = 'Copied'; } catch (e) {} x.remove(); }); }
 document.addEventListener('input', function (ev) {
-  var i = ev.target.id, d = top(), v = ev.target.value; if (/^n_/.test(i)) { nt[i.slice(2)] = v; return; } if (/^v_/.test(i)) { iv[i.slice(2)] = v; iv.n = 0; $('ivl').innerHTML = regList(iv.s); return; } if (!d) return;
+  var i = ev.target.id, d = top(), v = ev.target.value; if (/^n_/.test(i)) { nt[i.slice(2)] = v; return; } if (/^v_/.test(i)) { iv[i.slice(2)] = v; iv.n = 0; $('ivl').innerHTML = iv.s === 'rd' ? readingsList() : regList(iv.s); return; } if (!d) return;
   if (i === 'i_a' || i === 'i_left') { var k = i.slice(2); d[k] = v.replace(/\D/g, ''); var had = $('dlg').querySelector('.df .go').disabled, okNow = +d[k] > 0; if (d.v0 === 'move' && k === 'a') { sheet(); var x = $(i); x.focus(); x.setSelectionRange(9, 9); } else { ev.target.value = d[k]; ready(d); } }
   else if (i === 'i_m') { d.m = d.v0 === 'nb' ? v.replace(/\D/g, '') : v; if (d.m !== v) ev.target.value = d.m; ready(d); }
   else if (i === 'i_n') d.n = v; else if (i === 'i_at') d.at = v; else if (i === 'i_w') { d.w = v; $('need').hidden = true; } else if (i === 'i_to') d.to = v;
