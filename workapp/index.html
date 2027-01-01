@@ -99,14 +99,17 @@ var CORE = (function () {
   // The data forms are private: they live in forms.js, which goes only into the Google script, never into the public page.
   var FO = {}, GD = {}, QK = [], SUM = null;
   function forms(x) { FO = x.FO || {}; GD = x.GD || {}; QK = x.QK || []; if (x.SUM) SUM = x.SUM; }
-  function sum(ev, p, l, now) { return SUM ? SUM(ev.filter(function (e) { return !e.x && e.k === 'data' && e.p === p && e.m === l.m && e.t >= l.since; }).sort(function (a, b) { return a.t - b.t; }), p, l, now) : []; }
+  function sum(ev, p, l, now) { return SUM ? SUM(ev.filter(function (e) { return !e.x && e.k === 'data' && atP(e, p) && e.m === l.m && e.t >= l.since; }).sort(function (a, b) { return a.t - b.t; }), p, l, now) : []; }
   function getForms() { return { FO: FO, GD: GD, QK: QK }; }
   // the list for one material in one place: n = how often done, last = newest entry, ok = finished
+  // one result for the whole batch (any): a form filled at one tank counts for the other tanks of that area too
+  function atP(e, p) { if (e.p === p) return true; var d = e.k === 'data' && P[e.p] && P[e.p][1] === P[p][1] && fdef(e); return !!(d && d.any); }
   function guide(ev, p, l) {
     return (GD[p] || []).map(function (g) {
-      var es = ev.filter(function (e) { return !e.x && e.p === p && e.m === l.m && e.t >= l.since && (g[0] === 'f' ? e.k === 'data' && e.n === g[1] : e.k === 'step' && e.s === g[1]); }).sort(function (a, b) { return a.t - b.t; });
-      var n = es.length + (g[0] === 's' && !es.length && l.steps && l.steps[g[1]] || 0), d = g[0] === 'f' ? fdef({ p: p, n: g[1] }) : { rep: COUNTED.indexOf(g[1]) >= 0 };
-      return { k: g[0], n: g[1], who: g[2], when: g[3], opt: !!g[4], rep: !!d.rep, need: d.need, upto: d.upto, times: n, es: es, ok: d.mv ? es.some(function (e) { return e.last; }) : n >= (d.need || 1) };
+      var es = ev.filter(function (e) { return !e.x && atP(e, p) && e.m === l.m && e.t >= l.since && (g[0] === 'f' ? e.k === 'data' && e.n === g[1] : e.k === 'step' && e.s === g[1]); }).sort(function (a, b) { return a.t - b.t; });
+      var n = es.length + (g[0] === 's' && !es.length && l.steps && l.steps[g[1]] || 0), d = g[0] === 'f' ? fdef({ p: p, n: g[1] }) : { rep: COUNTED.indexOf(g[1]) >= 0 }, need = d.need;
+      if (d.per) need = Math.max(1, Math.ceil(ev.filter(function (e) { return !e.x && e.p === p && e.m === l.m && e.t >= l.since && e.n === d.per[0]; }).length / d.per[1]));
+      return { k: g[0], n: g[1], who: g[2], when: g[3], opt: !!g[4], rep: !!d.rep, need: need, upto: d.upto, times: n, es: es, ok: d.mv ? es.some(function (e) { return e.last; }) : n >= (need || 1) };
     });
   }
   function nextOf(gs) { return gs.filter(function (g) { return !g.opt && !g.ok; })[0] || null; }
